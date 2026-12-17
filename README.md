@@ -1,0 +1,21 @@
+# VPN Detour
+
+An Android app that sends the phone's traffic through a VPN client on any network, switched on and off without a computer.
+
+## Documents
+
+| Folder | Contents |
+|---|---|
+| `docs/requirements/` | Requirements: what the app must and must not do |
+| `docs/adr/` | Architecture decision records (ADR): what was chosen, among which options, and why |
+| `docs/spec/` | Specifications: the behaviour the implementation and its tests rely on |
+
+Requirements rank above decisions, decisions above specifications, specifications above code: where two disagree, the lower document is corrected, or the higher one is changed first.
+
+## How work is done
+
+The stages of work and the path of a change into `main` are described in `CONTRIBUTING.md`. The rules for agents are in `AGENTS.md`.
+
+## License
+
+The Unlicense: the code is released into the public domain, see `LICENSE`.
