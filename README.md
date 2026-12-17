@@ -1,6 +1,6 @@
 # VPN Detour
 
-An Android app that sends the phone's traffic through a VPN client on any network, switched on and off without a computer.
+An Android app that sends the sites a browser on the device opens through a VPN client on any network, switched on and off without a computer.
 
 ## Documents
 
