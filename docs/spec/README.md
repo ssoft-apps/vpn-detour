@@ -21,7 +21,7 @@ Serves R1, R2. Switching on sets the system-wide proxy to the set address and po
 
 ## S3. The app's screen
 
-Serves R3, R5, ADR-2. The screen shows the state, the address and the port, and a switch. The address is a host name or an IP address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened.
+Serves R3, R5, ADR-2. The screen shows the state, the address and the port, and a switch. The address is a host name or an IPv4 address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened.
 
 ## S4. The control in the pulled-down panel
 
