@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="state_on">#FF4CAF50</color>
+    <color name="state_other">#99FFFFFF</color>
+    <color name="button">#FF3D7BF7</color>
+</resources>

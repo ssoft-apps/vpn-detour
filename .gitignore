@@ -1,1 +1,4 @@
 secrets/
+.gradle/
+build/
+local.properties
