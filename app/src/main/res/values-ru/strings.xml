@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VPN Detour</string>
+    <string name="state_not_ready">Не готова</string>
+    <string name="state_off">Выключена</string>
+    <string name="state_on">Включена</string>
+    <string name="state_waiting">Выключена: VPN-клиент не принимает соединения</string>
+    <string name="title_client">VPN-клиент</string>
+    <string name="label_address">Адрес</string>
+    <string name="label_port">Порт</string>
+    <string name="button_save">Сохранить</string>
+    <string name="label_routing">Маршрутизация</string>
+    <string name="message_saved">Сохранено</string>
+    <string name="message_invalid">Введите имя хоста или IPv4-адрес и порт от 1 до 65535</string>
+    <string name="label_grant">Приложению нужно разрешение, которое один раз выдаётся с компьютера. Подключите устройство с включённой отладкой по USB и выполните:</string>
+</resources>
