@@ -23,11 +23,16 @@ Priority: **Must** is required for the first release; **Should** is wanted and m
 
 - Given the user has set the address and the port of the VPN client, When routing is switched on, Then R1 holds.
 
-## R4. Switching from the pulled-down panel
+## R4. The control in the pulled-down panel
 
 **Must.** As a user, I want to switch routing on and off with one tap in the panel pulled down from the top of the screen, where airplane mode is switched, so that switching needs neither opening the app, nor unlocking the device, nor a computer.
 
 - Given the device is locked, When the user taps the app's control in the panel, Then routing changes from off to on or from on to off.
+
+**Must.** As a user, I want to add the app's control to the panel and remove it from there without leaving the app, so that I can put the control in the panel and take it out again without knowing where the device keeps its panel settings.
+
+- Given the control is not in the panel, When the user adds it from the app, Then the control is in the panel, and the user took no step outside the app other than answering at most one confirmation the device asks for.
+- Given the control is in the panel, When the user removes it from the app, Then the control is not in the panel, and the user took no step outside the app.
 
 ## R5. State in the status bar
 
