@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VPN Detour</string>
+    <string name="state_not_ready">Not ready</string>
+    <string name="state_off">Off</string>
+    <string name="state_on">On</string>
+    <string name="state_waiting">Off: the VPN client does not accept connections</string>
+    <string name="title_client">VPN client</string>
+    <string name="label_address">Address</string>
+    <string name="label_port">Port</string>
+    <string name="button_save">Save</string>
+    <string name="label_routing">Routing</string>
+    <string name="message_saved">Saved</string>
+    <string name="message_invalid">Enter a host name or an IPv4 address, and a port from 1 to 65535</string>
+    <string name="label_grant">The app needs a permission granted once from a computer. Connect the device with USB debugging on and run:</string>
+</resources>
