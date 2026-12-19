@@ -42,9 +42,13 @@ Priority: **Must** is required for the first release; **Should** is wanted and m
 
 ## R5. State in the status bar
 
-**Must.** As a user, I want to see in the status bar that routing is on, so that I know it without opening anything.
+**Must.** As a user, I want a status bar setting in the app that I switch on to see in the status bar that routing is on and off to keep the app out of the status bar, at any time, so that I know routing is on without opening anything when I want to, and keep the status bar free when I do not.
 
-- Given routing is on, When the user looks at the status bar, Then the icon of the app is shown there.
+- Given the status bar setting is on, routing is on, and the app may show notifications on the device, When the user looks at the status bar, Then the icon of the app is shown there.
+- Given the status bar setting is off, routing is on, and the app may show notifications on the device at the latest once the user allows them when the device asks, When the user switches the setting on, Then the icon of the app is in the status bar, and the user took no step outside the app other than that answer.
+- Given the status bar setting is on, When the user switches it off, Then from then on no icon of the app is in the status bar, whatever the state of routing, and the user took no step outside the app.
+
+On a device where the app may not show notifications once the user has answered any request the device asks, this requirement does not require the icon. The status bar setting does not change R6.
 
 ## R6. VPN client not accepting connections
 
