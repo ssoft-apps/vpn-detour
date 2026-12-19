@@ -27,28 +27,23 @@ Priority: **Must** is required for the first release; **Should** is wanted and m
 
 **Must.** As a user, I want to switch routing on and off with one tap in the panel pulled down from the top of the screen, where airplane mode is switched, so that switching needs neither opening the app, nor unlocking the device, nor a computer.
 
-- Given the device is locked and the app's panel setting is on, When the user taps the app's control in the panel, Then routing changes from off to on or from on to off.
+- Given the device is locked and the user chose in the app to have the control in the panel, When the user taps the app's control in the panel, Then routing changes from off to on or from on to off.
 
-**Must.** As a user, I want a panel setting in the app that I switch on to add the app's control to the panel and off to withdraw it, at any time, so that I can put the control in the panel and take it out again without having to find where the device keeps its panel settings.
+**Must.** As a user, I want to choose in the app whether the panel holds the app's control, at any time, so that I can put the control in the panel and take it out again without having to find where the device keeps its panel settings.
 
-- Given the panel setting is off, When the user switches it on, Then the control is in the panel, and the user took no step outside the app other than answering at most one confirmation the device asks for.
-- Given the panel setting is on and the device lets an app take its control out of the panel, When the user switches the setting off, Then the control is not in the panel, and the user took no step outside the app.
-- Given the panel setting is on and the device does not let an app take its control out of the panel, When the user switches the setting off, Then a tap on the control does not change routing.
-- Given the panel setting is on and the device does not let an app take its control out of the panel, When the user switches the setting off, Then the app tells the user how to take the control out of the panel.
+- Given the user chose in the app to have the control in the panel, When the user pulls the panel down, Then the control is there.
+- Given the user chose in the app not to have the control in the panel, When the user pulls the panel down, Then the control is not there.
 
-**Should.** As a new user, I want the app to offer to add its control to the panel when I first open it, so that I do not have to look for the panel setting.
+**Should.** As a new user, I want the app to offer to add its control to the panel when I first open it, so that I do not have to look for where to add the control.
 
 - Given the app has not been opened before, When the user opens it, Then the app offers to add its control to the panel.
 
 ## R5. State in the status bar
 
-**Must.** As a user, I want a status bar setting in the app that I switch on to see in the status bar that routing is on and off to keep the app out of the status bar, at any time, so that I know routing is on without opening anything when I want to, and keep the status bar free when I do not.
+**Must.** As a user, I want to choose in the app whether the status bar shows that routing is on, at any time, so that I know routing is on without opening anything when I want to, and do not see it when I do not.
 
-- Given the status bar setting is on, routing is on, and the app may show notifications on the device, When the user looks at the status bar, Then the icon of the app is shown there.
-- Given the status bar setting is off, routing is on, and the app may show notifications on the device at the latest once the user allows them when the device asks, When the user switches the setting on, Then the icon of the app is in the status bar, and the user took no step outside the app other than that answer.
-- Given the status bar setting is on, When the user switches it off, Then from then on no icon of the app is in the status bar, whatever the state of routing, and the user took no step outside the app.
-
-On a device where the app may not show notifications once the user has answered any request the device asks, this requirement does not require the icon. The status bar setting does not change R6.
+- Given routing is on and the user chose in the app to see that it is on, When the user looks at the status bar, Then it shows that routing is on.
+- Given the user chose in the app not to see that routing is on, When the user looks at the status bar, Then it does not show that routing is on.
 
 ## R6. VPN client not accepting connections
 
