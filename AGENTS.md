@@ -9,6 +9,10 @@ An agent working in this repository must follow `CONTRIBUTING.md` and the rules 
 - An agent must record a new requirement of the owner in `docs/requirements/` through an issue and a PR of its own, rather than leave it only in a conversation.
 - An agent must write a requirement as the user's need, without a means of implementation; a limit of the platform goes into an ADR.
 
+## Review
+
+- An agent must have a review check what it reviews against every rule and every document of the repository.
+
 ## Secrets
 
 - An agent must pass the contents of `secrets/` only through pipes and files, and must never print a secret into a conversation or a log.
