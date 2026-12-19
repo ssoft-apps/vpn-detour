@@ -27,12 +27,18 @@ Priority: **Must** is required for the first release; **Should** is wanted and m
 
 **Must.** As a user, I want to switch routing on and off with one tap in the panel pulled down from the top of the screen, where airplane mode is switched, so that switching needs neither opening the app, nor unlocking the device, nor a computer.
 
-- Given the device is locked, When the user taps the app's control in the panel, Then routing changes from off to on or from on to off.
+- Given the device is locked and the app's panel setting is on, When the user taps the app's control in the panel, Then routing changes from off to on or from on to off.
 
-**Must.** As a user, I want to add the app's control to the panel and remove it from there without leaving the app, so that I can put the control in the panel and take it out again without knowing where the device keeps its panel settings.
+**Must.** As a user, I want a panel setting in the app that I switch on to add the app's control to the panel and off to withdraw it, at any time, so that I can put the control in the panel and take it out again without having to find where the device keeps its panel settings.
 
-- Given the control is not in the panel, When the user adds it from the app, Then the control is in the panel, and the user took no step outside the app other than answering at most one confirmation the device asks for.
-- Given the control is in the panel, When the user removes it from the app, Then the control is not in the panel, and the user took no step outside the app.
+- Given the panel setting is off, When the user switches it on, Then the control is in the panel, and the user took no step outside the app other than answering at most one confirmation the device asks for.
+- Given the panel setting is on and the device lets an app take its control out of the panel, When the user switches the setting off, Then the control is not in the panel, and the user took no step outside the app.
+- Given the panel setting is on and the device does not let an app take its control out of the panel, When the user switches the setting off, Then a tap on the control does not change routing.
+- Given the panel setting is on and the device does not let an app take its control out of the panel, When the user switches the setting off, Then the app tells the user how to take the control out of the panel.
+
+**Should.** As a new user, I want the app to offer to add its control to the panel when I first open it, so that I do not have to look for the panel setting.
+
+- Given the app has not been opened before, When the user opens it, Then the app offers to add its control to the panel.
 
 ## R5. State in the status bar
 
@@ -76,4 +82,4 @@ Priority: **Must** is required for the first release; **Should** is wanted and m
 
 **Should.** As a user, I want to set the app up without a computer, so that I need nobody's computer to start using it.
 
-- Given the app is installed, When the user sets it up with no computer, Then R4 holds.
+- Given the app is installed, When the user sets it up with no computer, Then every Must requirement of R4 holds.
