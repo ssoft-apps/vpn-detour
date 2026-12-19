@@ -2,8 +2,11 @@ package org.vpndetour.app
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -24,6 +27,20 @@ class MainActivity : Activity() {
     private lateinit var save: Button
     private lateinit var grantCard: View
     private lateinit var grant: TextView
+    private lateinit var panelSetting: PanelSetting
+    private lateinit var panel: Switch
+    private lateinit var panelMessage: TextView
+    private var notAdded = false
+    private var permissionRequestRuns = false
+    private var offer: AlertDialog? = null
+    private var hint: AlertDialog? = null
+    private val addingListener: (AddingResult) -> Unit = ::onAdded
+    private val handler = Handler(Looper.getMainLooper())
+    private val grantWatch = object : Runnable {
+        override fun run() {
+            if (!panelSetting.resumeWaiting() && panelSetting.waits) handler.postDelayed(this, GRANT_CHECK_MILLIS)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +53,14 @@ class MainActivity : Activity() {
         port = findViewById(R.id.port)
         grantCard = findViewById(R.id.grant)
         grant = findViewById(R.id.grant_command)
+        panelSetting = panelSetting()
+        panel = findViewById(R.id.panel)
+        panelMessage = findViewById(R.id.panel_message)
+        panel.setOnCheckedChangeListener { _, checked ->
+            if (checked != panelShownOn()) {
+                if (checked) switchPanelOn() else switchPanelOff()
+            }
+        }
 
         address.setText(store.endpoint?.host)
         port.setText(store.endpoint?.port?.toString())
@@ -63,16 +88,100 @@ class MainActivity : Activity() {
         }
         address.addTextChangedListener(watcher)
         port.addTextChangedListener(watcher)
+        permissionRequestRuns = savedInstanceState?.getBoolean(KEY_PERMISSION_REQUEST_RUNS) ?: false
+        if (savedInstanceState?.getBoolean(KEY_HINT_SHOWN) == true) showHint()
         if (Build.VERSION.SDK_INT >= 33 && !store.notificationsAsked) {
             store.notificationsAsked = true
+            permissionRequestRuns = true
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        notAdded = false
+        panelSetting.listener = addingListener
+        if (panelSetting.waits) handler.postDelayed(grantWatch, GRANT_CHECK_MILLIS)
+    }
+
     override fun onResume() {
         super.onResume()
+        panelSetting.resumeWaiting()
+        show()
+        offerPanel()
+    }
+
+    override fun onStop() {
+        handler.removeCallbacks(grantWatch)
+        if (panelSetting.listener === addingListener) panelSetting.listener = null
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        offer?.dismiss()
+        hint?.dismiss()
+        super.onDestroy()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PERMISSION_REQUEST_RUNS, permissionRequestRuns)
+        outState.putBoolean(KEY_HINT_SHOWN, hint?.isShowing == true)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        permissionRequestRuns = false
+        offerPanel()
+    }
+
+    private fun offerPanel() {
+        if (store.offerAnswered || offer != null || permissionRequestRuns) return
+        offer = AlertDialog.Builder(this)
+            .setMessage(R.string.dialog_panel_offer)
+            .setPositiveButton(R.string.button_add) { _, _ ->
+                store.offerAnswered = true
+                switchPanelOn()
+            }
+            .setNegativeButton(R.string.button_not_now) { _, _ -> store.offerAnswered = true }
+            .setOnCancelListener { store.offerAnswered = true }
+            .create()
+            .apply {
+                setCanceledOnTouchOutside(true)
+                show()
+            }
+    }
+
+    private fun switchPanelOn() {
+        notAdded = false
+        panelSetting.switchOn()
+        if (panelSetting.waits) {
+            handler.removeCallbacks(grantWatch)
+            handler.postDelayed(grantWatch, GRANT_CHECK_MILLIS)
+        }
         show()
     }
+
+    private fun switchPanelOff() {
+        notAdded = false
+        handler.removeCallbacks(grantWatch)
+        panelSetting.switchOff()
+        showHint()
+        show()
+    }
+
+    private fun showHint() {
+        hint = AlertDialog.Builder(this)
+            .setMessage(R.string.dialog_panel_hint)
+            .setPositiveButton(R.string.button_ok, null)
+            .show()
+    }
+
+    private fun onAdded(result: AddingResult) {
+        notAdded = result == AddingResult.NOT_ADDED
+        show()
+    }
+
+    private fun panelShownOn() = panelSetting.isOn || panelSetting.adding
 
     private fun show() {
         val current = router.state()
@@ -90,6 +199,15 @@ class MainActivity : Activity() {
         showSave()
         grantCard.visibility = if (hasSecureSettingsPermission()) View.GONE else View.VISIBLE
         grant.text = "adb shell pm grant $packageName android.permission.WRITE_SECURE_SETTINGS"
+        panel.isChecked = panelShownOn()
+        panel.isEnabled = !panelSetting.adding
+        val message = when {
+            notAdded -> R.string.message_panel_not_added
+            panelSetting.waits -> R.string.message_panel_waiting
+            else -> null
+        }
+        panelMessage.visibility = if (message == null) View.GONE else View.VISIBLE
+        if (message != null) panelMessage.setText(message)
     }
 
     private fun showSave() {
@@ -99,4 +217,10 @@ class MainActivity : Activity() {
     }
 
     private fun RoutingState.isSwitchedOn() = this == RoutingState.ON || this == RoutingState.WAITING
+
+    private companion object {
+        const val GRANT_CHECK_MILLIS = 1000L
+        const val KEY_PERMISSION_REQUEST_RUNS = "permission_request_runs"
+        const val KEY_HINT_SHOWN = "hint_shown"
+    }
 }
