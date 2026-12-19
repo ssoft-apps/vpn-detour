@@ -19,7 +19,7 @@ What the panel does with the control, as observed on the devices named:
 | 18 and newer, none | not known | not known |
 | 9, 10 and 12 to 16, Samsung; any other vendor layer | not known | not known |
 
-On Android 9 without a vendor layer the tile list held no value until the user first edited the panel, and the panel then showed its default tiles. On the device of the second row the default tiles the system user interface offers to an app are those of Android without a vendor layer, not those its own panel shows.
+On Android 9 without a vendor layer the tile list held no value until the user first edited the panel, and the panel then showed its default tiles. On the device with Android 11 and Samsung's vendor layer the default tiles the system user interface offered to an app were those of Android without a vendor layer, not those the panel showed, and with the tile list deleted, the panel at once wrote its own default tiles into it.
 
 ## Decision
 
@@ -54,4 +54,14 @@ Under this decision the app takes the control out of the panel on devices runnin
 - On Android 9 to 13 the app rewrites a list owned by the system, and a wrong write loses the user's other tiles.
 - On Android 13 and newer the system may refuse the request without asking once the user has dismissed it several times, and the user then cannot add the control from the app.
 - A disabled control is missing from the controls the panel editor offers to add until the app enables it again.
-- The decision assumes that the app itself reads and writes the tile list and reads the default tiles on Android 9 to 12L, as the debugging tools did there; that on a panel with a vendor layer the tile list holds a value, or else that the default tiles the system offers fit that panel; that a request for a control already in the panel answers without asking and leaves the control in place; that a tap on a disabled control still drawn in the panel changes nothing on every panel; and that the user can take a disabled control out in the panel editor and it then leaves the panel. Where an assumption fails, R4, and with it R7, does not hold under this decision. These are checked on a device before S4 of the specification is extended to adding and withdrawing.
+- The decision rests on the assumptions below. Where one of them fails on an Android version and vendor layer, the R4 criteria resting on it do not hold there under this decision, and neither does R7.
+
+| Assumption | Applies to | R4 criteria resting on it | Holds on | Not checked on |
+|---|---|---|---|---|
+| The app itself reads and writes the tile list | Android 9 to 13 | adding on 9 to 12L; taking the control out on 9 to 13 | 9, 11, 12L and 13 without a vendor layer; 11 with Samsung's | 10 and 12 without a vendor layer; 9, 10, 12, 12L and 13 with Samsung's; any other vendor layer |
+| The app itself reads the default tiles the system offers | Android 9 to 12L | adding | 9, 11 and 12L without a vendor layer; 11 with Samsung's | 10 and 12 without a vendor layer; 9, 10, 12 and 12L with Samsung's; any other vendor layer |
+| On a panel with a vendor layer the tile list holds a value, or else the default tiles the system offers fit that panel | Android 9 to 12L with a vendor layer | adding | 11 with Samsung's | 9, 10, 12 and 12L with Samsung's; any other vendor layer |
+| A request for a control already in the panel answers without asking and leaves the control in the panel | Android 13 and newer | adding | 13, 14 and 16 without a vendor layer; 17 with Samsung's | 15, 17 and newer without a vendor layer; 13 to 16 and 18 and newer with Samsung's; any other vendor layer |
+| A request for a control taken out of the panel, by the user in the panel editor or by the app from the tile list, either shows the confirmation or puts the control back in the panel | Android 13 and newer | adding | 13 without a vendor layer, taken out by the app; 17 with Samsung's, taken out by the user | 13 for a control taken out by the user, 14 and newer, all without a vendor layer; 13 to 16 and 18 and newer with Samsung's; any other vendor layer |
+| A tap on a disabled control still drawn in the panel changes nothing | every panel on which the control is still drawn after the app withdraws it | the tap after withdrawing | 13 and 14 without a vendor layer; 17 with Samsung's | 10, 12 and 18 and newer without a vendor layer; 9, 10, 12 to 16 and 18 and newer with Samsung's; any other vendor layer |
+| The user can take a disabled control out in the panel editor, and it then leaves the panel | every panel on which the control is still drawn after the app withdraws it | the hint | 17 with Samsung's | 10, 12, 13, 14 and 18 and newer without a vendor layer; 9, 10, 12 to 16 and 18 and newer with Samsung's; any other vendor layer |
