@@ -2,10 +2,13 @@ package org.vpndetour.app
 
 import android.Manifest
 import android.app.Application
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.provider.Settings
 import android.service.quicksettings.Tile
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,6 +27,7 @@ class PanelControlTest {
     private fun ready() {
         shadowOf(application).grantPermissions(Manifest.permission.WRITE_SECURE_SETTINGS)
         store.endpoint = Endpoint("127.0.0.1", 12334)
+        store.panelOn = true
     }
 
     private fun setProxy(value: String) =
@@ -94,6 +98,37 @@ class PanelControlTest {
         control().onClick()
         assertEquals("127.0.0.1:12334", proxy())
         assertNull(shadowOf(application).nextStartedActivity)
+    }
+
+    @Test
+    fun `S4 a tap while the setting is off does not change routing`() {
+        ready()
+        store.panelOn = false
+        val control = control()
+        control.onClick()
+        assertNull(proxy())
+        assertEquals(Tile.STATE_INACTIVE, control.qsTile.state)
+    }
+
+    @Test
+    fun `S4 the setting stays on when the control is taken out in the panel editor`() {
+        ready()
+        control().onTileRemoved()
+        assertTrue(PreferenceStore(application).panelOn)
+    }
+
+    @Test
+    fun `S4 after installation the control is disabled`() {
+        val component = ComponentName(application, PanelControl::class.java)
+        assertFalse(application.packageManager.getServiceInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS).enabled)
+    }
+
+    @Test
+    fun `S4 the app's process start with the setting off disables the control`() {
+        val component = ComponentName(application, PanelControl::class.java)
+        application.packageManager.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+        (application as DetourApp).onCreate()
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, application.packageManager.getComponentEnabledSetting(component))
     }
 
     @Test
