@@ -7,6 +7,7 @@ An agent working in this repository must follow `CONTRIBUTING.md` and the rules 
 - An agent must start the work of a stage only after the first PR of the previous stage is merged into `main` (`CONTRIBUTING.md`, section "Stages").
 - An agent must check a change against the documents in the order of precedence `README.md` sets. A change contradicting a higher document is rejected, or starts by changing that document.
 - An agent must record a new requirement of the owner in `docs/requirements/` through an issue and a PR of its own, rather than leave it only in a conversation.
+- An agent must write a requirement as the user's need, without a means of implementation; a limit of the platform goes into an ADR.
 
 ## Secrets
 
