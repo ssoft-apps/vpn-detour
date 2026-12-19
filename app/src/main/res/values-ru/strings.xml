@@ -13,4 +13,12 @@
     <string name="message_saved">Сохранено</string>
     <string name="message_invalid">Введите имя хоста или IPv4-адрес и порт от 1 до 65535</string>
     <string name="label_grant">Приложению нужно разрешение, которое один раз выдаётся с компьютера. Подключите устройство с включённой отладкой по USB и выполните:</string>
+    <string name="label_panel">Плитка в шторке</string>
+    <string name="message_panel_not_added">Плитка не добавлена в шторку</string>
+    <string name="message_panel_waiting">Плитка будет добавлена в шторку, когда будет выдано разрешение ниже и откроется этот экран</string>
+    <string name="dialog_panel_hint">Если плитка осталась в шторке, уберите её в режиме редактирования шторки.</string>
+    <string name="dialog_panel_offer">Добавить плитку VPN Detour в шторку? Она переключает маршрутизацию, не открывая приложение.</string>
+    <string name="button_add">Добавить</string>
+    <string name="button_not_now">Не сейчас</string>
+    <string name="button_ok">ОК</string>
 </resources>

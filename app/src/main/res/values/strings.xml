@@ -13,4 +13,12 @@
     <string name="message_saved">Saved</string>
     <string name="message_invalid">Enter a host name or an IPv4 address, and a port from 1 to 65535</string>
     <string name="label_grant">The app needs a permission granted once from a computer. Connect the device with USB debugging on and run:</string>
+    <string name="label_panel">Control in the pulled-down panel</string>
+    <string name="message_panel_not_added">The control was not added to the panel</string>
+    <string name="message_panel_waiting">The control is added to the panel once the permission below is granted and this screen is shown</string>
+    <string name="dialog_panel_hint">If the control is still in the pulled-down panel, take it out in the panel editor.</string>
+    <string name="dialog_panel_offer">Add the VPN Detour control to the pulled-down panel? It switches routing without opening the app.</string>
+    <string name="button_add">Add</string>
+    <string name="button_not_now">Not now</string>
+    <string name="button_ok">OK</string>
 </resources>
