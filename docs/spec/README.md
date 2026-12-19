@@ -21,11 +21,37 @@ Serves R1, R2. Switching on sets the system-wide proxy to the set address and po
 
 ## S3. The app's screen
 
-Serves R3, R5, ADR-2. The screen shows the state, the address and the port, and a switch. The address is a host name or an IPv4 address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened.
+Serves R3, R4, R5, ADR-2. The screen shows the state, the address and the port, the routing switch, and below it the panel setting of S4. The address is a host name or an IPv4 address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened.
 
 ## S4. The control in the pulled-down panel
 
-Serves R4. The panel carries a control of the app that is active in the states On and Waiting, inactive in Off, and unavailable in Not ready. A tap switches as S2 states, without opening the app and without unlocking the device.
+Serves R4, ADR-2, ADR-5. The panel setting is a switch on the app's screen (S3). After installation the setting is off and the control is disabled. The setting keeps its state across a restart of the device and an update of the app.
+
+While the setting is on and the control is enabled, the control is active in the states On and Waiting, inactive in Off, and unavailable in Not ready, and a tap switches as S2 states, without opening the app and without unlocking the device. While the setting is off and no adding runs, the control is disabled, and when the app's process starts with the setting off it disables the control. A tap on the control while the setting is off does not change routing. While the control is disabled, a tap on it, where the panel still draws it, does not reach the app and does not change routing, and how it looks is up to the panel.
+
+Switching the setting on runs the adding that the table below states for the Android version running:
+
+| Android | Adding |
+|---|---|
+| 13 and newer | The app enables the control and asks the system to add it; the switch shows on until the request ends, and when the setting is switched on it is stored as on only when the request ends. When the request ends with the control added or already in the panel, the setting is on. When it ends otherwise, the app disables the control and the setting is off. |
+| 9 to 12L, with the grant of ADR-2 | The app enables the control and writes it at the end of the panel's tile list unless the list already holds it; where the list holds no value, it first writes the default tiles the system offers. When the list already holds the control or the write succeeds, the setting is on. When the default tiles cannot be read or the write fails, the app writes nothing more, disables the control, and the setting is off. |
+| 9 to 12L, without the grant | The setting is on, the control stays disabled, and the adding waits. While the setting is on and the adding waits, the app runs the adding this table states for the Android version then running; it does so each time the screen is shown while the grant is present or Android 13 or newer is running, when the app's process starts on Android 9 to 12L with the grant present, and also within 5 seconds of the grant arriving while the screen is shown. |
+
+When an adding ends with the setting off, below the setting the screen shows the message that the control was not added to the panel, until the setting is next switched or the screen is next shown. While the adding waits, below the setting the screen shows the message that the control is added to the panel once the permission of ADR-2 is granted and this screen is shown.
+
+Switching the setting off runs the withdrawing that the table below states for the Android version running:
+
+| Android | Withdrawing |
+|---|---|
+| 9 to 13, with the grant | The app takes the control out of the panel's tile list, then disables it, whether or not the write succeeds. |
+| 9 to 13, without the grant | The app disables the control. |
+| 14 and newer | The app disables the control. |
+
+After the user switches the setting off, on every device and whether or not the grant is present, the app shows a dialog with one button, OK. The dialog tells the user to take the control out in the panel editor if it is still in the pulled-down panel. It shows nothing else about withdrawing.
+
+When the user takes the control out in the panel editor while the setting is on, the setting stays on, whatever the system reports to the app. Switching the setting off and on again runs the adding of the table above again.
+
+Each time the app's screen is shown, the app shows a dialog offering to add its control to the panel, with the buttons Add and Not now, until the dialog has been answered once. Where S3 asks for the permission to show notifications, the dialog follows the end of that request. Add switches the setting on as above. Not now, Back and a tap outside the dialog leave the setting off. Each of the four answers the dialog, and it is not shown again.
 
 ## S5. Watching the VPN client
 
