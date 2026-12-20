@@ -13,7 +13,7 @@ Serves R1, R5, R6. The app is in one of four states:
 | On | ready, and the system-wide proxy is the set address and port |
 | Waiting | routing was switched off by S5 because the VPN client did not accept connections |
 
-Off and On are read from the system-wide proxy itself, so a change of it made outside the app shows in the app. After a restart of the device the app returns to the state it had before.
+Off and On are read from the system-wide proxy itself, so a change of it made outside the app shows in the app. After a restart of the device the app returns to the state it had before, unless S5 switches routing off.
 
 ## S2. Switching
 
@@ -21,7 +21,7 @@ Serves R1, R2. Switching on sets the system-wide proxy to the set address and po
 
 ## S3. The app's screen
 
-Serves R3, R4, R5, ADR-2. The screen shows the state, the address and the port, the routing switch, and below it the panel setting of S4. The address is a host name or an IPv4 address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened.
+Serves R3, R4, R5, ADR-2, ADR-3. The screen shows the state, the address and the port, the routing switch, below it the panel setting of S4, and below that the status bar setting. The address is a host name or an IPv4 address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened. The status bar setting is a switch that is on while the notification of S5 can show; switching it opens the system settings of that notification. Android keeps that setting across a restart of the device and an update of the app, and after installation the setting is on, on Android 13 and newer once the permission to show notifications is granted.
 
 ## S4. The control in the pulled-down panel
 
@@ -55,12 +55,13 @@ Each time the app's screen is shown, the app shows a dialog offering to add its 
 
 ## S5. Watching the VPN client
 
-Serves R5, R6. While the state is On or Waiting, a running service tries to connect to the set address and port every 5 seconds; in Off and Not ready it does not run.
+Serves R5, R6, ADR-3. While the state is On or Waiting, a running service tries to connect to the set address and port every 5 seconds; in Off and Not ready it does not run, and the status bar shows nothing of the app.
 
 - On: when no attempt has succeeded for 30 seconds, the app switches routing off and the state becomes Waiting.
 - Waiting: at the first successful attempt the app switches routing on and the state becomes On.
+- On or Waiting: when Android refuses to start the service or to keep it running, the app switches routing off, the state becomes Off, and until routing is next switched on the screen shows that the watching did not start and routing can be switched on again.
 
-The service's notification is the status bar icon. In the state On it shows the app's icon with the address and port; in Waiting it shows a different icon with the message that routing is off because the VPN client does not accept connections.
+The service has a notification. In the state On it shows the app's icon with the address and port; in Waiting it shows a different icon with the message that routing is off because the VPN client does not accept connections. When the user dismisses the notification, the app shows it again. While the user has turned off this notification or the app's notifications, on Android 13 and newer also while the permission to show them is not granted, the service runs and the status bar shows nothing of it.
 
 ## S6. Texts
 
