@@ -9,7 +9,10 @@ class PanelControl : TileService() {
     }
 
     override fun onClick() {
-        if (panelSetting().isOn) router().toggle()
+        if (panelSetting().isOn) {
+            router().toggle()
+            syncWatch()
+        }
         show()
     }
 

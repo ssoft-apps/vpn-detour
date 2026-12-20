@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VPN Detour</string>
-    <string name="state_not_ready">Not ready</string>
+    <string name="state_not_ready">Not set up</string>
     <string name="state_off">Off</string>
     <string name="state_on">On</string>
-    <string name="state_waiting">Off: the VPN client does not accept connections</string>
+    <string name="state_refused">Off. Routing can be switched on manually</string>
+    <string name="state_waiting">Off: the VPN client is not responding</string>
     <string name="title_client">VPN client</string>
     <string name="label_address">Address</string>
     <string name="label_port">Port</string>
     <string name="button_save">Save</string>
     <string name="label_routing">Routing</string>
     <string name="message_saved">Saved</string>
-    <string name="message_invalid">Enter a host name or an IPv4 address, and a port from 1 to 65535</string>
-    <string name="label_grant">The app needs a permission granted once from a computer. Connect the device with USB debugging on and run:</string>
-    <string name="label_panel">Control in the pulled-down panel</string>
-    <string name="message_panel_not_added">The control was not added to the panel</string>
-    <string name="message_panel_waiting">The control is added to the panel once the permission below is granted and this screen is shown</string>
-    <string name="dialog_panel_hint">If the control is still in the pulled-down panel, take it out in the panel editor.</string>
-    <string name="dialog_panel_offer">Add the VPN Detour control to the pulled-down panel? It switches routing without opening the app.</string>
+    <string name="message_invalid">Not saved. Address: a host name or an IPv4 address; port: 1 to 65535</string>
+    <string name="label_grant">The app needs a permission, granted once with this command from a computer the device is connected to with USB debugging on:</string>
+    <string name="label_panel">Quick Settings tile</string>
+    <string name="message_panel_not_added">The tile was not added to Quick Settings</string>
+    <string name="message_panel_waiting">The tile will be added to Quick Settings once the permission below is granted</string>
+    <string name="dialog_panel_hint">If the tile is still in Quick Settings, it can be removed there in edit mode.</string>
+    <string name="dialog_panel_offer">Add the VPN Detour tile to Quick Settings? It switches routing on and off without opening the app.</string>
     <string name="button_add">Add</string>
     <string name="button_not_now">Not now</string>
     <string name="button_ok">OK</string>
+    <string name="label_status_bar">Status bar icon</string>
+    <string name="notification_on">Routing is on</string>
+    <string name="notification_off">Routing is off</string>
+    <string name="notification_waiting">Routing is off: the VPN client is not responding</string>
+    <string name="channel_state">Status bar icon</string>
 </resources>

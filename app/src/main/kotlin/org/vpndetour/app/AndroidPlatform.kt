@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -19,7 +20,13 @@ class GlobalProxy(private val context: Context) : SystemProxy {
 }
 
 class PreferenceStore(context: Context) : StateStore, PanelStore {
-    private val preferences = context.getSharedPreferences("routing", Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun follow(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+
+    fun unfollow(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        preferences.unregisterOnSharedPreferenceChangeListener(listener)
 
     override var endpoint: Endpoint?
         get() {
@@ -36,6 +43,10 @@ class PreferenceStore(context: Context) : StateStore, PanelStore {
     override var waiting: Boolean
         get() = preferences.getBoolean(KEY_WAITING, false)
         set(value) = preferences.edit().putBoolean(KEY_WAITING, value).apply()
+
+    override var refused: Boolean
+        get() = preferences.getBoolean(KEY_REFUSED, false)
+        set(value) = preferences.edit().putBoolean(KEY_REFUSED, value).apply()
 
     var notificationsAsked: Boolean
         get() = preferences.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
@@ -54,12 +65,14 @@ class PreferenceStore(context: Context) : StateStore, PanelStore {
         set(value) = preferences.edit().putBoolean(KEY_OFFER_ANSWERED, value).apply()
 
     private companion object {
+        const val FILE = "routing"
         const val KEY_PANEL_ON = "panel_on"
         const val KEY_ADDING_WAITS = "adding_waits"
         const val KEY_OFFER_ANSWERED = "offer_answered"
         const val KEY_HOST = "host"
         const val KEY_PORT = "port"
         const val KEY_WAITING = "waiting"
+        const val KEY_REFUSED = "refused"
         const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
     }
 }

@@ -2,7 +2,10 @@ package org.vpndetour.app
 
 import android.Manifest
 import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.pm.PackageManager
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
@@ -58,7 +61,7 @@ class ScreenTest {
             "adb shell pm grant org.vpndetour.app android.permission.WRITE_SECURE_SETTINGS",
             screen.text(R.id.grant_command),
         )
-        assertEquals("Not ready", screen.text(R.id.state))
+        assertEquals("Not set up", screen.text(R.id.state))
         assertFalse(screen.routing().isEnabled)
     }
 
@@ -67,8 +70,33 @@ class ScreenTest {
         grant()
         val screen = open()
         assertEquals(View.GONE, screen.get().findViewById<View>(R.id.grant).visibility)
-        assertEquals("Not ready", screen.text(R.id.state))
+        assertEquals("Not set up", screen.text(R.id.state))
         assertFalse(screen.routing().isEnabled)
+    }
+
+    @Test
+    fun `S3 the screen follows routing switched elsewhere while the screen is shown`() {
+        val screen = ready()
+        application.router().toggle()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("On", screen.text(R.id.state))
+        assertTrue(screen.routing().isChecked)
+        application.router().toggle()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("Off", screen.text(R.id.state))
+        assertFalse(screen.routing().isChecked)
+    }
+
+    @Test
+    fun `S5 the screen says routing can be switched on manually until it is switched on`() {
+        val screen = ready()
+        application.router().toggle()
+        application.router().giveUp()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("Off. Routing can be switched on manually", screen.text(R.id.state))
+        screen.routing().performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("On", screen.text(R.id.state))
     }
 
     @Test
@@ -84,7 +112,7 @@ class ScreenTest {
     fun `S3 an invalid value is refused with a message and nothing is saved`() {
         val screen = ready()
         screen.save("::1", "12334")
-        assertEquals("Enter a host name or an IPv4 address, and a port from 1 to 65535", ShadowToast.getTextOfLatestToast())
+        assertEquals("Not saved. Address: a host name or an IPv4 address; port: 1 to 65535", ShadowToast.getTextOfLatestToast())
         val reopened = open()
         assertEquals("127.0.0.1", reopened.text(R.id.address))
     }
@@ -138,7 +166,7 @@ class ScreenTest {
     fun `S1 after a restart the state Waiting stays`() {
         ready()
         PreferenceStore(application).waiting = true
-        assertEquals("Off: the VPN client does not accept connections", open().text(R.id.state))
+        assertEquals("Off: the VPN client is not responding", open().text(R.id.state))
     }
 
     @Test
@@ -206,5 +234,55 @@ class ScreenTest {
     fun `S6 the screen is in English in any other language`() {
         val screen = ready()
         assertEquals("Off", screen.text(R.id.state))
+    }
+
+    @Test
+    fun `S3 the status bar setting is below the panel setting and its message`() {
+        val screen = open()
+        val row = screen.get().findViewById<View>(R.id.status_bar_row)
+        val message = screen.get().findViewById<View>(R.id.panel_message)
+        val parent = row.parent as ViewGroup
+        assertTrue(parent.indexOfChild(row) > parent.indexOfChild(message))
+    }
+
+    @Test
+    fun `S3 the status bar setting is on while the user lets the notification show`() {
+        createChannels(application)
+        val screen = open()
+        assertEquals(View.VISIBLE, screen.get().findViewById<View>(R.id.status_bar_row).visibility)
+        assertTrue(screen.get().findViewById<Switch>(R.id.status_bar).isChecked)
+        val manager = application.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(WatchService.CHANNEL_STATE, "", NotificationManager.IMPORTANCE_NONE),
+        )
+        assertFalse(open().get().findViewById<Switch>(R.id.status_bar).isChecked)
+    }
+
+    @Test
+    fun `S3 the status bar setting is off while the app's notifications are off`() {
+        createChannels(application)
+        shadowOf(application.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
+        assertFalse(open().get().findViewById<Switch>(R.id.status_bar).isChecked)
+    }
+
+    @Test
+    fun `S3 switching the status bar setting, by a tap or a drag, opens the system settings of the notification`() {
+        createChannels(application)
+        val screen = open()
+        val setting = screen.get().findViewById<Switch>(R.id.status_bar)
+        setting.isChecked = false
+        val opened = shadowOf(application).nextStartedActivity
+        assertEquals(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, opened.action)
+        assertEquals(application.packageName, opened.getStringExtra(Settings.EXTRA_APP_PACKAGE))
+        assertEquals(WatchService.CHANNEL_STATE, opened.getStringExtra(Settings.EXTRA_CHANNEL_ID))
+        assertTrue(setting.isChecked)
+    }
+
+    @Test
+    fun `S5 switching routing on from the screen starts the service`() {
+        val screen = ready()
+        shadowOf(application).clearStartedServices()
+        screen.routing().performClick()
+        assertEquals(WatchService::class.java.name, shadowOf(application).nextStartedService.component!!.className)
     }
 }
