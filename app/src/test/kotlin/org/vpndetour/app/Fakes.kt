@@ -8,7 +8,11 @@ class FakeProxy(var value: String? = null) : SystemProxy {
     }
 }
 
-class FakeStore(override var endpoint: Endpoint? = null, override var waiting: Boolean = false) : StateStore
+class FakeStore(
+    override var endpoint: Endpoint? = null,
+    override var waiting: Boolean = false,
+    override var refused: Boolean = false,
+) : StateStore
 
 class FakePanelSystem : PanelSystem {
     override var sdk = 32

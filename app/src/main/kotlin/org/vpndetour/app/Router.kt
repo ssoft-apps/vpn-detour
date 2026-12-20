@@ -8,6 +8,7 @@ interface SystemProxy {
 interface StateStore {
     var endpoint: Endpoint?
     var waiting: Boolean
+    var refused: Boolean
 }
 
 class Router(
@@ -42,14 +43,34 @@ class Router(
         return true
     }
 
+    fun fallBack() {
+        if (state() != RoutingState.ON) return
+        store.waiting = true
+        proxy.write(PROXY_OFF)
+    }
+
+    fun giveUp() {
+        if (!state().isWatched()) return
+        switchOff()
+        store.refused = true
+    }
+
+    fun refused() = store.refused && state() == RoutingState.OFF
+
+    fun recover() {
+        if (state() == RoutingState.WAITING) switchOn()
+    }
+
     private fun switchOn() {
         val endpoint = store.endpoint ?: return
         store.waiting = false
+        store.refused = false
         proxy.write(endpoint.proxyValue)
     }
 
     private fun switchOff() {
         store.waiting = false
+        store.refused = false
         proxy.write(PROXY_OFF)
     }
 
