@@ -2,11 +2,11 @@
 
 ## Context
 
-While routing is on, its icon is in the status bar (R5). When the VPN client does not accept connections for 30 seconds, routing goes off with a message, and back on when the client returns (R6). The app works with any VPN client (R3).
+The user chooses in the app whether the status bar shows that routing is on (R5). When the VPN client does not accept connections for 30 seconds, routing goes off with a message, and back on when the client returns (R6). The app works with any VPN client (R3).
 
 ## Decision
 
-While routing is on, the app keeps a service running whose notification is the icon in the status bar. The service tries to connect to the set address and port at short intervals, switches routing off and on by the outcome, and keeps running while routing is off because the VPN client stopped.
+While routing is on, the app keeps a service running whose notification is the icon in the status bar. The service tries to connect to the set address and port at short intervals, switches routing off and on by the outcome, and keeps running while routing is off because the VPN client stopped. An option in the app lets the user hide that notification, for example by opening the system notification settings.
 
 ## Alternatives considered
 
