@@ -3,6 +3,8 @@ package org.vpndetour.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.NotificationManager
+import android.content.Intent
 import android.content.SharedPreferences
 import android.database.ContentObserver
 import android.os.Build
@@ -34,11 +36,16 @@ class MainActivity : Activity() {
     private lateinit var panel: Switch
     private lateinit var panelMessage: TextView
     private lateinit var statusBar: Switch
+    private lateinit var setup: Setup
+    private lateinit var setupButton: Button
+    private lateinit var setupMessage: TextView
+    private lateinit var leftOn: TextView
     private var notAdded = false
     private var permissionRequestRuns = false
     private var offer: AlertDialog? = null
     private var hint: AlertDialog? = null
     private val addingListener: (AddingResult) -> Unit = ::onAdded
+    private val setupListener: () -> Unit = ::show
     private val handler = Handler(Looper.getMainLooper())
     private val proxyWatch = object : ContentObserver(handler) {
         override fun onChange(selfChange: Boolean) {
@@ -79,6 +86,17 @@ class MainActivity : Activity() {
                 statusBar.isChecked = !checked
                 openStateNotificationSettings()
             }
+        }
+
+        setup = setup()
+        setupMessage = findViewById(R.id.setup_message)
+        leftOn = findViewById(R.id.left_on)
+        setupButton = findViewById(R.id.setup)
+        setupButton.setOnClickListener {
+            // The same button starts and cancels, so a double tap would undo itself.
+            setupButton.isEnabled = false
+            handler.postDelayed({ setupButton.isEnabled = true }, SETUP_TAP_MILLIS)
+            if (setup.running) cancelSetup() else startSetup()
         }
 
         address.setText(store.endpoint?.host)
@@ -125,6 +143,7 @@ class MainActivity : Activity() {
         if (panelSetting.waits) handler.postDelayed(grantWatch, GRANT_CHECK_MILLIS)
         contentResolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.HTTP_PROXY), false, proxyWatch)
         store.follow(storeWatch)
+        setup.listener = setupListener
     }
 
     override fun onResume() {
@@ -139,6 +158,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(grantWatch)
         contentResolver.unregisterContentObserver(proxyWatch)
         store.unfollow(storeWatch)
+        if (setup.listener === setupListener) setup.listener = null
         if (panelSetting.listener === addingListener) panelSetting.listener = null
         super.onStop()
     }
@@ -157,7 +177,33 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         permissionRequestRuns = false
-        offerPanel()
+        if (requestCode == REQUEST_SETUP && grantResults.isNotEmpty()) beginSetup() else offerPanel()
+    }
+
+    private fun startSetup() {
+        val missing = missingSetupPermissions()
+        if (missing.isEmpty()) return beginSetup()
+        permissionRequestRuns = true
+        requestPermissions(missing.toTypedArray(), REQUEST_SETUP)
+    }
+
+    private fun beginSetup() {
+        getSystemService(NotificationManager::class.java).cancel(SetupService.END_NOTIFICATION_ID)
+        if (setup.start()) {
+            try {
+                startForegroundService(Intent(this, SetupService::class.java))
+                stepSettings(setup.step())?.let(::startActivity)
+            } catch (e: IllegalStateException) {
+                setup.fail(SetupFailure.STOPPED)
+            }
+        }
+        show()
+    }
+
+    private fun cancelSetup() {
+        setup.cancel()
+        stopService(Intent(this, SetupService::class.java))
+        show()
     }
 
     private fun offerPanel() {
@@ -225,6 +271,7 @@ class MainActivity : Activity() {
         showSave()
         grantCard.visibility = if (hasSecureSettingsPermission()) View.GONE else View.VISIBLE
         grant.text = "adb shell pm grant $packageName android.permission.WRITE_SECURE_SETTINGS"
+        showSetup()
         statusBar.isChecked = stateNotificationShown()
         panel.isChecked = panelShownOn()
         panel.isEnabled = !panelSetting.adding
@@ -237,6 +284,26 @@ class MainActivity : Activity() {
         if (message != null) panelMessage.setText(message)
     }
 
+    private fun showSetup() {
+        val failure = setup.failure
+        setupButton.visibility = if (setupPossible()) View.VISIBLE else View.GONE
+        setupButton.setText(if (setup.running) R.string.button_cancel_setup else R.string.button_setup)
+        setupMessage.showText(
+            when {
+                !setupPossible() -> getString(R.string.message_setup_impossible)
+                failure != null -> getString(R.string.setup_failed, getString(failure.text))
+                else -> null
+            },
+        )
+        val names = setup.leftOn().joinToString { getString(it.text) }
+        leftOn.showText(if (names.isEmpty()) null else getString(R.string.message_left_on, names))
+    }
+
+    private fun TextView.showText(value: String?) {
+        visibility = if (value == null) View.GONE else View.VISIBLE
+        text = value
+    }
+
     private fun showSave() {
         val saved = store.endpoint
         save.isEnabled = address.text.toString().trim() != saved?.host.orEmpty() ||
@@ -244,6 +311,8 @@ class MainActivity : Activity() {
     }
 
     private companion object {
+        const val REQUEST_SETUP = 1
+        const val SETUP_TAP_MILLIS = 1000L
         const val GRANT_CHECK_MILLIS = 1000L
         const val KEY_PERMISSION_REQUEST_RUNS = "permission_request_runs"
         const val KEY_HINT_SHOWN = "hint_shown"

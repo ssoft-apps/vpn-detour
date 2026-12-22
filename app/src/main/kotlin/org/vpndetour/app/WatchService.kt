@@ -114,14 +114,17 @@ class WatchService : Service() {
         internal var probe: (Endpoint) -> Boolean = ::reachable
         internal var executorFactory: () -> ExecutorService = { Executors.newSingleThreadExecutor() }
         internal var enterForeground: (Service, Notification) -> Unit = { service, notification ->
-            if (Build.VERSION.SDK_INT >= 34) {
-                service.startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-            } else {
-                service.startForeground(NOTIFICATION_ID, notification)
-            }
+            service.enterForeground(NOTIFICATION_ID, notification)
         }
     }
 }
+
+internal fun Service.enterForeground(id: Int, notification: Notification) =
+    if (Build.VERSION.SDK_INT >= 34) {
+        startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+    } else {
+        startForeground(id, notification)
+    }
 
 internal fun reachable(endpoint: Endpoint) =
     try {
@@ -135,9 +138,11 @@ internal fun reachable(endpoint: Endpoint) =
 
 fun RoutingState.isWatched() = this == RoutingState.ON || this == RoutingState.WAITING
 
-fun Context.stateNotificationShown(): Boolean {
+fun Context.stateNotificationShown() = channelShown(WatchService.CHANNEL_STATE)
+
+fun Context.channelShown(id: String): Boolean {
     val manager = getSystemService(NotificationManager::class.java)
-    val channel = manager.getNotificationChannel(WatchService.CHANNEL_STATE)
+    val channel = manager.getNotificationChannel(id)
     return manager.areNotificationsEnabled() && channel?.importance != NotificationManager.IMPORTANCE_NONE
 }
 

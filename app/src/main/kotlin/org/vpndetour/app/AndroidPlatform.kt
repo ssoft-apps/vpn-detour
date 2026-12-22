@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.provider.Settings
 
@@ -19,7 +21,7 @@ class GlobalProxy(private val context: Context) : SystemProxy {
     }
 }
 
-class PreferenceStore(context: Context) : StateStore, PanelStore {
+class PreferenceStore(context: Context) : StateStore, PanelStore, SetupStore {
     private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun follow(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
@@ -64,8 +66,18 @@ class PreferenceStore(context: Context) : StateStore, PanelStore {
         get() = preferences.getBoolean(KEY_OFFER_ANSWERED, false)
         set(value) = preferences.edit().putBoolean(KEY_OFFER_ANSWERED, value).apply()
 
+    override var offBefore: Set<DebugSetting>
+        get() = preferences.getStringSet(KEY_OFF_BEFORE, null).orEmpty().map(DebugSetting::valueOf).toSet()
+        set(value) = preferences.edit().putStringSet(KEY_OFF_BEFORE, value.map { it.name }.toSet()).apply()
+
+    override var setupFailure: SetupFailure?
+        get() = preferences.getString(KEY_SETUP_FAILURE, null)?.let(SetupFailure::valueOf)
+        set(value) = preferences.edit().putString(KEY_SETUP_FAILURE, value?.name).apply()
+
     private companion object {
         const val FILE = "routing"
+        const val KEY_OFF_BEFORE = "off_before"
+        const val KEY_SETUP_FAILURE = "setup_failure"
         const val KEY_PANEL_ON = "panel_on"
         const val KEY_ADDING_WAITS = "adding_waits"
         const val KEY_OFFER_ANSWERED = "offer_answered"
@@ -77,8 +89,7 @@ class PreferenceStore(context: Context) : StateStore, PanelStore {
     }
 }
 
-fun Context.hasSecureSettingsPermission() =
-    checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+fun Context.hasSecureSettingsPermission() = isGranted(Manifest.permission.WRITE_SECURE_SETTINGS)
 
 fun Context.router() = Router(GlobalProxy(this), PreferenceStore(this)) { hasSecureSettingsPermission() }
 
@@ -137,5 +148,32 @@ class AndroidPanelSystem(private val context: Context) : PanelSystem {
 internal fun isAdded(requestResult: Int) =
     requestResult == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
         requestResult == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+
+class AndroidSetupSystem(private val context: Context) : SetupSystem {
+    override fun permitted() = context.hasSecureSettingsPermission()
+
+    @Suppress("DEPRECATION")
+    override fun onWifi(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        return manager.allNetworks.any { manager.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+    }
+
+    override fun localNetworkAllowed() = Build.VERSION.SDK_INT < 37 || context.isGranted(Manifest.permission.ACCESS_LOCAL_NETWORK)
+
+    override fun notificationShown() = context.channelShown(SetupService.CHANNEL_SETUP)
+
+    override fun isOn(setting: DebugSetting) = Settings.Global.getInt(context.contentResolver, setting.key, 0) != 0
+
+    override fun switchOff(setting: DebugSetting) {
+        Settings.Global.putInt(context.contentResolver, setting.key, 0)
+    }
+
+    private val DebugSetting.key
+        get() = when (this) {
+            DebugSetting.DEVELOPER_MODE -> Settings.Global.DEVELOPMENT_SETTINGS_ENABLED
+            DebugSetting.USB_DEBUGGING -> Settings.Global.ADB_ENABLED
+            DebugSetting.WIRELESS_DEBUGGING -> "adb_wifi_enabled"
+        }
+}
 
 fun Context.panelSetting() = (applicationContext as DetourApp).panelSetting
