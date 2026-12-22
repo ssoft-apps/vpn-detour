@@ -29,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var routing: Switch
     private lateinit var address: EditText
     private lateinit var port: EditText
+    private lateinit var clientHint: TextView
     private lateinit var save: Button
     private lateinit var grantCard: View
     private lateinit var grant: TextView
@@ -69,6 +70,7 @@ class MainActivity : Activity() {
         routing = findViewById(R.id.routing)
         address = findViewById(R.id.address)
         port = findViewById(R.id.port)
+        clientHint = findViewById(R.id.client_hint)
         grantCard = findViewById(R.id.grant)
         grant = findViewById(R.id.grant_command)
         panelSetting = panelSetting()
@@ -99,7 +101,7 @@ class MainActivity : Activity() {
             if (setup.running) cancelSetup() else startSetup()
         }
 
-        address.setText(store.endpoint?.host)
+        address.setText(store.endpoint?.host ?: THIS_DEVICE)
         port.setText(store.endpoint?.port?.toString())
         routing.setOnCheckedChangeListener { _, checked ->
             if (checked != router.state().isWatched()) {
@@ -123,7 +125,7 @@ class MainActivity : Activity() {
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(s: Editable?) = showSave()
+            override fun afterTextChanged(s: Editable?) = showClient()
         }
         address.addTextChangedListener(watcher)
         port.addTextChangedListener(watcher)
@@ -268,7 +270,7 @@ class MainActivity : Activity() {
         routing.isEnabled = current != RoutingState.NOT_READY
         routing.isChecked = current.isWatched()
         state.setTextColor(getColor(if (current == RoutingState.ON) R.color.state_on else R.color.state_other))
-        showSave()
+        showClient()
         grantCard.visibility = if (hasSecureSettingsPermission()) View.GONE else View.VISIBLE
         grant.text = "adb shell pm grant $packageName android.permission.WRITE_SECURE_SETTINGS"
         showSetup()
@@ -304,8 +306,9 @@ class MainActivity : Activity() {
         text = value
     }
 
-    private fun showSave() {
+    private fun showClient() {
         val saved = store.endpoint
+        clientHint.visibility = if (saved == null) View.VISIBLE else View.GONE
         save.isEnabled = address.text.toString().trim() != saved?.host.orEmpty() ||
             port.text.toString().trim() != saved?.port?.toString().orEmpty()
     }
