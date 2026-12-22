@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VPN Detour</string>
-    <string name="state_not_ready">Не готова</string>
+    <string name="state_not_ready">Не настроена</string>
     <string name="state_off">Выключена</string>
     <string name="state_on">Включена</string>
-    <string name="state_waiting">Выключена: VPN-клиент не принимает соединения</string>
+    <string name="state_refused">Выключена. Маршрутизацию можно включить вручную</string>
+    <string name="state_waiting">Выключена: VPN-клиент не отвечает</string>
     <string name="title_client">VPN-клиент</string>
     <string name="label_address">Адрес</string>
     <string name="label_port">Порт</string>
     <string name="button_save">Сохранить</string>
     <string name="label_routing">Маршрутизация</string>
     <string name="message_saved">Сохранено</string>
-    <string name="message_invalid">Введите имя хоста или IPv4-адрес и порт от 1 до 65535</string>
-    <string name="label_grant">Приложению нужно разрешение, которое один раз выдаётся с компьютера. Подключите устройство с включённой отладкой по USB и выполните:</string>
-    <string name="label_panel">Плитка в шторке</string>
-    <string name="message_panel_not_added">Плитка не добавлена в шторку</string>
-    <string name="message_panel_waiting">Плитка будет добавлена в шторку, когда будет выдано разрешение ниже и откроется этот экран</string>
-    <string name="dialog_panel_hint">Если плитка осталась в шторке, уберите её в режиме редактирования шторки.</string>
-    <string name="dialog_panel_offer">Добавить плитку VPN Detour в шторку? Она переключает маршрутизацию, не открывая приложение.</string>
+    <string name="message_invalid">Не сохранено. Адрес — имя хоста или IPv4-адрес, порт — от 1 до 65535</string>
+    <string name="label_grant">Приложению нужно разрешение. Его выдают один раз командой с компьютера, к которому подключено устройство с включённой отладкой по USB:</string>
+    <string name="label_panel">Кнопка в быстрых настройках</string>
+    <string name="message_panel_not_added">Кнопка не добавлена в быстрые настройки</string>
+    <string name="message_panel_waiting">Кнопка появится в быстрых настройках после выдачи разрешения ниже</string>
+    <string name="dialog_panel_hint">Если кнопка осталась в быстрых настройках, то её можно убрать в режиме редактирования.</string>
+    <string name="dialog_panel_offer">Добавить кнопку VPN Detour в быстрые настройки? Она включает и выключает маршрутизацию, не открывая приложение.</string>
     <string name="button_add">Добавить</string>
     <string name="button_not_now">Не сейчас</string>
     <string name="button_ok">ОК</string>
+    <string name="label_status_bar">Значок в строке состояния</string>
+    <string name="notification_on">Маршрутизация включена</string>
+    <string name="notification_off">Маршрутизация выключена</string>
+    <string name="notification_waiting">Маршрутизация выключена: VPN-клиент не отвечает</string>
+    <string name="channel_state">Значок в строке состояния</string>
 </resources>

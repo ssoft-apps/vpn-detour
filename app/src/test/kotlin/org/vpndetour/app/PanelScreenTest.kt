@@ -112,7 +112,7 @@ class PanelScreenTest {
         screen.panel().performClick()
         system.requests.single()(false)
         assertFalse(screen.panel().isChecked)
-        assertEquals("The control was not added to the panel", screen.message())
+        assertEquals("The tile was not added to Quick Settings", screen.message())
         screen.pause().stop().start().resume()
         assertNull(screen.message())
     }
@@ -126,7 +126,7 @@ class PanelScreenTest {
         system.requests.single()(false)
         assertFalse(screen.panel().isChecked)
         assertTrue(screen.panel().isEnabled)
-        assertEquals("The control was not added to the panel", screen.message())
+        assertEquals("The tile was not added to Quick Settings", screen.message())
     }
 
     @Test
@@ -134,7 +134,7 @@ class PanelScreenTest {
         system.tiles = null
         val screen = openAnswered()
         screen.panel().performClick()
-        assertEquals("The control was not added to the panel", screen.message())
+        assertEquals("The tile was not added to Quick Settings", screen.message())
         system.tiles = "wifi"
         screen.panel().performClick()
         assertNull(screen.message())
@@ -147,7 +147,7 @@ class PanelScreenTest {
         screen.panel().performClick()
         assertTrue(screen.panel().isChecked)
         assertEquals(
-            "The control is added to the panel once the permission below is granted and this screen is shown",
+            "The tile will be added to Quick Settings once the permission below is granted",
             screen.message(),
         )
         system.permitted = true
@@ -176,7 +176,7 @@ class PanelScreenTest {
         assertFalse(system.enabled)
         val hint = latestDialog()!!
         assertTrue(hint.isShowing)
-        assertEquals("If the control is still in the pulled-down panel, take it out in the panel editor.", hint.text())
+        assertEquals("If the tile is still in Quick Settings, it can be removed there in edit mode.", hint.text())
         assertEquals("OK", hint.getButton(DialogInterface.BUTTON_POSITIVE).text.toString())
         assertEquals(View.GONE, hint.getButton(DialogInterface.BUTTON_NEGATIVE).visibility)
     }
@@ -191,7 +191,7 @@ class PanelScreenTest {
         val hint = latestDialog()!!
         assertTrue(hint !== first)
         assertTrue(hint.isShowing)
-        assertEquals("If the control is still in the pulled-down panel, take it out in the panel editor.", hint.text())
+        assertEquals("If the tile is still in Quick Settings, it can be removed there in edit mode.", hint.text())
     }
 
     @Test
@@ -212,7 +212,7 @@ class PanelScreenTest {
         val screen = openAnswered()
         screen.panel().performClick()
         screen.panel().performClick()
-        assertEquals("If the control is still in the pulled-down panel, take it out in the panel editor.", latestDialog()!!.text())
+        assertEquals("If the tile is still in Quick Settings, it can be removed there in edit mode.", latestDialog()!!.text())
     }
 
     @Test
@@ -224,7 +224,7 @@ class PanelScreenTest {
         }
         val offer = latestDialog()!!
         assertTrue(offer.isShowing)
-        assertEquals("Add the VPN Detour control to the pulled-down panel? It switches routing without opening the app.", offer.text())
+        assertEquals("Add the VPN Detour tile to Quick Settings? It switches routing on and off without opening the app.", offer.text())
         assertEquals("Add", offer.getButton(DialogInterface.BUTTON_POSITIVE).text.toString())
         assertEquals("Not now", offer.getButton(DialogInterface.BUTTON_NEGATIVE).text.toString())
     }
