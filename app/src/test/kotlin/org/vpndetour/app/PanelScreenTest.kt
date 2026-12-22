@@ -147,7 +147,7 @@ class PanelScreenTest {
         screen.panel().performClick()
         assertTrue(screen.panel().isChecked)
         assertEquals(
-            "The tile will be added to Quick Settings once the permission below is granted",
+            "The tile will be added to Quick Settings once the permission is granted",
             screen.message(),
         )
         system.permitted = true
@@ -224,7 +224,7 @@ class PanelScreenTest {
         }
         val offer = latestDialog()!!
         assertTrue(offer.isShowing)
-        assertEquals("Add the VPN Detour tile to Quick Settings? It switches routing on and off without opening the app.", offer.text())
+        assertEquals("Add the VPN Detour tile to Quick Settings? It lets you switch routing on and off without opening the app.", offer.text())
         assertEquals("Add", offer.getButton(DialogInterface.BUTTON_POSITIVE).text.toString())
         assertEquals("Not now", offer.getButton(DialogInterface.BUTTON_NEGATIVE).text.toString())
     }
