@@ -48,6 +48,8 @@ class ScreenTest {
         get().findViewById<Button>(R.id.save).performClick()
     }
 
+    private fun ActivityController<MainActivity>.hint() = get().findViewById<TextView>(R.id.client_hint)
+
     private fun ready(): ActivityController<MainActivity> {
         grant()
         return open().apply { save("127.0.0.1", "12334") }
@@ -115,6 +117,27 @@ class ScreenTest {
         assertEquals("Not saved. Address: a host name or an IPv4 address; port: 1 to 65535", ShadowToast.getTextOfLatestToast())
         val reopened = open()
         assertEquals("127.0.0.1", reopened.text(R.id.address))
+    }
+
+    @Test
+    fun `S3 until an address and a port are saved the screen fills in the address of the device and says what to enter`() {
+        grant()
+        val screen = open()
+        assertEquals("127.0.0.1", screen.text(R.id.address))
+        assertEquals("", screen.text(R.id.port))
+        assertEquals(View.VISIBLE, screen.hint().visibility)
+        assertEquals(
+            "If the VPN client runs on this device, keep the address 127.0.0.1. " +
+                "Enter the HTTP proxy port shown in the settings of the VPN client.",
+            screen.hint().text.toString(),
+        )
+        screen.get().findViewById<EditText>(R.id.port).setText("8080")
+        assertEquals(View.VISIBLE, screen.hint().visibility)
+        screen.save("192.0.2.1", "8080")
+        assertEquals(View.GONE, screen.hint().visibility)
+        val reopened = open()
+        assertEquals("192.0.2.1", reopened.text(R.id.address))
+        assertEquals(View.GONE, reopened.hint().visibility)
     }
 
     @Test

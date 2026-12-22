@@ -24,7 +24,7 @@ import java.security.cert.X509Certificate
 import java.util.Date
 import java.util.concurrent.TimeUnit
 
-private const val THIS_DEVICE = "127.0.0.1"
+internal const val THIS_DEVICE = "127.0.0.1"
 private const val CONNECT_MILLIS = 15_000L
 private const val GRANT_MILLIS = 10_000L
 private const val GRANT_CHECK_MILLIS = 100L
