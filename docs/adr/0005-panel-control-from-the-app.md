@@ -43,7 +43,7 @@ Under this decision the app takes the control out of the panel on devices runnin
 - Keeping the control enabled and ignoring taps while the setting is off: on Android 15 to 17 without a vendor layer, and on later versions if they handle a disabled control the same way, the control would stay drawn where the panel drops a disabled one.
 - Writing the tile list on every version: an app built for Android 14 or newer cannot read it there, and a panel with a vendor layer on Android 17 puts a written list back.
 - Building the app for Android 13 to keep reading the list: a panel with a vendor layer on Android 17 still draws the control until restart, and Google Play refuses apps built for an old version, which breaks the store part of R9.
-- The system's command for adding or removing a control: only Android's debugging tools may run it, and the app cannot use them without the relay ADR-2 rejects.
+- The system's command for adding or removing a control: only Android's debugging tools may run it, and the app uses its connection to them only to grant the permission (ADR-6).
 
 ## Consequences
 
