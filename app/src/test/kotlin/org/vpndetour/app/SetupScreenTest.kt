@@ -58,7 +58,7 @@ class SetupScreenTest {
         val screen = open()
         val possible = Build.VERSION.SDK_INT >= 30
         assertEquals(if (possible) View.VISIBLE else View.GONE, screen.button().visibility)
-        assertEquals(if (possible) null else "Setup without a computer needs Android 11 or newer", screen.shown(R.id.setup_message))
+        assertEquals(if (possible) null else "Setup without a computer requires Android 11 or newer", screen.shown(R.id.setup_message))
     }
 
     @Test
@@ -131,7 +131,7 @@ class SetupScreenTest {
         val reasons = mapOf<String, (Boolean) -> Unit>(
             "The setup failed: the device is not connected to Wi-Fi" to { system.wifi = it },
             "The setup failed: access to the local network is not allowed" to { system.localNetwork = it },
-            "The setup failed: the notification in which the code is entered is turned off" to { system.notification = it },
+            "The setup failed: the notification for entering the code is turned off" to { system.notification = it },
         )
         val screen = open()
         for ((reason, change) in reasons) {
@@ -175,7 +175,7 @@ class SetupScreenTest {
         assertNull(open().shown(R.id.left_on))
         system.on += setOf(DebugSetting.DEVELOPER_MODE, DebugSetting.WIRELESS_DEBUGGING)
         store.offBefore = DebugSetting.entries.toSet()
-        val message = "Off before the setup and on now: developer mode, wireless debugging. This can be switched off in the system settings."
+        val message = "The following was off before the setup and can now be turned off again in the device settings: developer mode, wireless debugging."
         assertEquals(message, open().shown(R.id.left_on))
         grant()
         assertEquals(message, open().shown(R.id.left_on))
@@ -220,7 +220,7 @@ class SetupScreenTest {
         screen.onRequestPermissionsResult(request.requestCode, request.requestedPermissions, refused)
         assertFalse(application.setup.running)
         assertEquals(
-            "The setup failed: the notification in which the code is entered is turned off",
+            "The setup failed: the notification for entering the code is turned off",
             screen.shown(R.id.setup_message),
         )
     }
