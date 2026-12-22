@@ -7,6 +7,7 @@
     <string name="state_refused">Выключена. Маршрутизацию можно включить вручную</string>
     <string name="state_waiting">Выключена: VPN-клиент не отвечает</string>
     <string name="title_client">VPN-клиент</string>
+    <string name="client_hint">Если VPN-клиент работает на этом устройстве, то адрес 127.0.0.1 менять не нужно. Необходимо указать порт HTTP-прокси, заданный в настройках VPN-клиента.</string>
     <string name="label_address">Адрес</string>
     <string name="label_port">Порт</string>
     <string name="button_save">Сохранить</string>

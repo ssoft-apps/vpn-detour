@@ -7,6 +7,7 @@
     <string name="state_refused">Off. Routing can be switched on manually</string>
     <string name="state_waiting">Off: the VPN client is not responding</string>
     <string name="title_client">VPN client</string>
+    <string name="client_hint">If the VPN client runs on this device, keep the address 127.0.0.1. Enter the HTTP proxy port shown in the settings of the VPN client.</string>
     <string name="label_address">Address</string>
     <string name="label_port">Port</string>
     <string name="button_save">Save</string>
