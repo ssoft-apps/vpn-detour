@@ -21,7 +21,7 @@ Serves R1, R2. Switching on sets the system-wide proxy to the set address and po
 
 ## S3. The app's screen
 
-Serves R3, R4, R5, ADR-2, ADR-3. The screen shows the state, the address and the port, the routing switch, below it the panel setting of S4, and below that the status bar setting. The address is a host name or an IPv4 address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened. The status bar setting is a switch that is on while the notification of S5 can show; switching it opens the system settings of that notification. Android keeps that setting across a restart of the device and an update of the app, and after installation the setting is on, on Android 13 and newer once the permission to show notifications is granted.
+Serves R3, R4, R5, R9, ADR-2, ADR-3, ADR-6. The screen shows the state, the address and the port, the routing switch, below it the panel setting of S4, and below that the status bar setting. The address is a host name or an IPv4 address; the port is a number from 1 to 65535; a value outside these is refused with a message, and nothing is saved. A changed address or port takes effect at once in the state On. While the permission is not granted, the screen shows the command that grants it from a computer, with the app's package name filled in, and says that the command needs USB debugging on the device and `adb` on the computer. Above the command stands the button of S8 on Android 11 and newer, and on Android 9 and 10 the message that setup without a computer needs Android 11 or newer. On Android 13 and newer the screen asks for the permission to show notifications the first time it is opened. The status bar setting is a switch that is on while the notification of S5 can show; switching it opens the system settings of that notification. Android keeps that setting across a restart of the device and an update of the app, and after installation the setting is on, on Android 13 and newer once the permission to show notifications is granted.
 
 ## S4. The control in the pulled-down panel
 
@@ -55,7 +55,7 @@ Each time the app's screen is shown, the app shows a dialog offering to add its 
 
 ## S5. Watching the VPN client
 
-Serves R5, R6, ADR-3. While the state is On or Waiting, a running service tries to connect to the set address and port every 5 seconds; in Off and Not ready it does not run, and the status bar shows nothing of the app.
+Serves R5, R6, ADR-3. While the state is On or Waiting, a running service tries to connect to the set address and port every 5 seconds; in Off and Not ready it does not run, and the status bar shows nothing of it.
 
 - On: when no attempt has succeeded for 30 seconds, the app switches routing off and the state becomes Waiting.
 - Waiting: at the first successful attempt the app switches routing on and the state becomes On.
@@ -69,4 +69,31 @@ Serves R8. Every text is in Russian when the device's language is Russian and in
 
 ## S7. Build and installation
 
-Serves R7, R9. The app is built as one file for Android 9 and newer, signed with the owner's key, and installs from the device itself. Its code and tests live in `app/`. The Should parts of R9, installation from a store and setup without a computer, are not covered here; ADR-2 leaves the latter to a later decision.
+Serves R7, R9. The app is built as one file for Android 9 and newer, signed with the owner's key, and installs from the device itself. Its code and tests live in `app/`. Installation from a store, a Should of R9, is not covered here.
+
+## S8. Setup without a computer
+
+Serves R9, ADR-6. While the permission of ADR-2 is not granted, on Android 11 and newer the app's screen has a button that starts the setup; while the setup runs, the same button cancels it.
+
+At the start the app asks for the permissions the setup needs and does not have yet: to show notifications on Android 13 and newer, to reach the local network on Android 17 and newer. Then it remembers which of developer mode, debugging over USB and debugging over Wi-Fi are off, in addition to those it still remembers from earlier setups, starts a service that carries the setup and shows its notification, and opens the system settings of the current step.
+
+Until the app is paired, the current step is the first step of the table that is not done. The notification says how to carry it out, and a tap on the notification opens the system settings the table names:
+
+| Step | Done when | System settings |
+|---|---|---|
+| Switch developer mode on | developer mode is on | information about the device |
+| Switch debugging over Wi-Fi on | debugging over Wi-Fi is on | developer options |
+| Open the window with the pairing code | the device announces its pairing port | developer options |
+| Enter the code in the notification | the app is paired | none, so that the window stays open |
+
+The notification takes the code only in the last step. With the code entered, the app pairs, connects to the debugging tools of the device and grants itself the permission; meanwhile the notification says that the setup is being finished. When the pairing fails, the notification says so, and the steps go on. While the setup runs, the app shows the notification again when the user dismisses it.
+
+The setup succeeds as soon as the permission is granted. The app then switches off those of the three settings it remembers as off, and the notification says that the setup is done.
+
+The setup fails before it opens any settings when the device is not connected to Wi-Fi, the permission to reach the local network is refused, the notification of the setup cannot show or Android refuses to start the service. It fails later when one of the first three comes about, Android refuses to keep the service running, or the connection or the grant fails after the pairing. The notification, where it can show, then says that the setup failed, and next to the command of S3 the screen shows the reason until the setup is next started. A cancelled setup, and one during which the app's process ends, shows neither a notification nor a reason once it has ended. A setup that does not succeed leaves the three settings as they are.
+
+A tap on the notification of a setup that is done or failed opens the app.
+
+While no setup runs, the app forgets a remembered setting once it is off, and while a remembered setting is on, the screen says that it was off before the setup and can be switched off once the permission of ADR-2 is granted.
+
+The key the app pairs with is held only in memory and is dropped when the setup ends.
