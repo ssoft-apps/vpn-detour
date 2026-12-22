@@ -61,7 +61,8 @@ class PortWatchTest {
     fun `the live port is found though a client may ask only one question at a time`() {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { live ->
             OneQuestionPerClient.announced = listOf(service("adb", freePort()), service("adb (2)", live.localPort))
-            assertEquals(live.localPort, awaitPort(ApplicationProvider.getApplicationContext(), CONNECT_SERVICE, 1_000))
+            watchPort(ApplicationProvider.getApplicationContext(), CONNECT_SERVICE, ports::add).close()
+            assertEquals(listOf(live.localPort), ports)
         }
     }
 
@@ -71,7 +72,8 @@ class PortWatchTest {
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { live ->
             val another = InetAddress.getByName("192.0.2.1")
             OneQuestionPerClient.announced = listOf(service("another", ANOTHER, another), service("adb", live.localPort))
-            assertEquals(live.localPort, awaitPort(ApplicationProvider.getApplicationContext(), CONNECT_SERVICE, 1_000))
+            watchPort(ApplicationProvider.getApplicationContext(), CONNECT_SERVICE, ports::add).close()
+            assertEquals(listOf(live.localPort), ports)
         }
     }
 
