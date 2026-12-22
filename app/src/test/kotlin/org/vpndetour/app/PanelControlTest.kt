@@ -140,4 +140,12 @@ class PanelControlTest {
         assertEquals("127.0.0.1:12334", proxy())
         assertTrue(control.isLocked)
     }
+
+    @Test
+    fun `S5 switching routing on with the control starts the service`() {
+        ready()
+        setProxy(Router.PROXY_OFF)
+        control().onClick()
+        assertEquals(WatchService::class.java.name, shadowOf(application).nextStartedService.component!!.className)
+    }
 }

@@ -3,10 +3,13 @@ package org.vpndetour.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.SharedPreferences
+import android.database.ContentObserver
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -30,12 +33,20 @@ class MainActivity : Activity() {
     private lateinit var panelSetting: PanelSetting
     private lateinit var panel: Switch
     private lateinit var panelMessage: TextView
+    private lateinit var statusBar: Switch
     private var notAdded = false
     private var permissionRequestRuns = false
     private var offer: AlertDialog? = null
     private var hint: AlertDialog? = null
     private val addingListener: (AddingResult) -> Unit = ::onAdded
     private val handler = Handler(Looper.getMainLooper())
+    private val proxyWatch = object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+            syncWatch()
+            show()
+        }
+    }
+    private val storeWatch = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> show() }
     private val grantWatch = object : Runnable {
         override fun run() {
             if (!panelSetting.resumeWaiting() && panelSetting.waits) handler.postDelayed(this, GRANT_CHECK_MILLIS)
@@ -62,17 +73,27 @@ class MainActivity : Activity() {
             }
         }
 
+        statusBar = findViewById(R.id.status_bar)
+        statusBar.setOnCheckedChangeListener { _, checked ->
+            if (checked != stateNotificationShown()) {
+                statusBar.isChecked = !checked
+                openStateNotificationSettings()
+            }
+        }
+
         address.setText(store.endpoint?.host)
         port.setText(store.endpoint?.port?.toString())
         routing.setOnCheckedChangeListener { _, checked ->
-            if (checked != router.state().isSwitchedOn()) {
+            if (checked != router.state().isWatched()) {
                 router.toggle()
+                syncWatch()
                 show()
             }
         }
         save = findViewById(R.id.save)
         save.setOnClickListener {
             val saved = router.save(address.text.toString(), port.text.toString())
+            syncWatch()
             Toast.makeText(this, if (saved) R.string.message_saved else R.string.message_invalid, Toast.LENGTH_LONG).show()
             if (saved) {
                 getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(save.windowToken, 0)
@@ -102,17 +123,22 @@ class MainActivity : Activity() {
         notAdded = false
         panelSetting.listener = addingListener
         if (panelSetting.waits) handler.postDelayed(grantWatch, GRANT_CHECK_MILLIS)
+        contentResolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.HTTP_PROXY), false, proxyWatch)
+        store.follow(storeWatch)
     }
 
     override fun onResume() {
         super.onResume()
         panelSetting.resumeWaiting()
+        syncWatch()
         show()
         offerPanel()
     }
 
     override fun onStop() {
         handler.removeCallbacks(grantWatch)
+        contentResolver.unregisterContentObserver(proxyWatch)
+        store.unfollow(storeWatch)
         if (panelSetting.listener === addingListener) panelSetting.listener = null
         super.onStop()
     }
@@ -188,17 +214,18 @@ class MainActivity : Activity() {
         state.setText(
             when (current) {
                 RoutingState.NOT_READY -> R.string.state_not_ready
-                RoutingState.OFF -> R.string.state_off
+                RoutingState.OFF -> if (router.refused()) R.string.state_refused else R.string.state_off
                 RoutingState.ON -> R.string.state_on
                 RoutingState.WAITING -> R.string.state_waiting
             },
         )
         routing.isEnabled = current != RoutingState.NOT_READY
-        routing.isChecked = current.isSwitchedOn()
+        routing.isChecked = current.isWatched()
         state.setTextColor(getColor(if (current == RoutingState.ON) R.color.state_on else R.color.state_other))
         showSave()
         grantCard.visibility = if (hasSecureSettingsPermission()) View.GONE else View.VISIBLE
         grant.text = "adb shell pm grant $packageName android.permission.WRITE_SECURE_SETTINGS"
+        statusBar.isChecked = stateNotificationShown()
         panel.isChecked = panelShownOn()
         panel.isEnabled = !panelSetting.adding
         val message = when {
@@ -215,8 +242,6 @@ class MainActivity : Activity() {
         save.isEnabled = address.text.toString().trim() != saved?.host.orEmpty() ||
             port.text.toString().trim() != saved?.port?.toString().orEmpty()
     }
-
-    private fun RoutingState.isSwitchedOn() = this == RoutingState.ON || this == RoutingState.WAITING
 
     private companion object {
         const val GRANT_CHECK_MILLIS = 1000L

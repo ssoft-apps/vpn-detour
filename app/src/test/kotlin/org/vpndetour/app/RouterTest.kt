@@ -104,4 +104,30 @@ class RouterTest {
         router.save("127.0.0.1", "7890")
         assertEquals(null, proxy.value)
     }
+
+    @Test
+    fun `S5 when Android refuses the watching in On, routing goes off and the screen is told why`() {
+        router.toggle()
+        router.giveUp()
+        assertEquals(RoutingState.OFF, router.state())
+        assertEquals(Router.PROXY_OFF, proxy.value)
+        assertTrue(router.refused())
+    }
+
+    @Test
+    fun `S5 when Android refuses the watching in Waiting, the state becomes Off and the screen is told why`() {
+        store.waiting = true
+        router.giveUp()
+        assertEquals(RoutingState.OFF, router.state())
+        assertTrue(router.refused())
+    }
+
+    @Test
+    fun `S5 switching routing on ends the message of a refusal`() {
+        router.toggle()
+        router.giveUp()
+        router.toggle()
+        proxy.value = Router.PROXY_OFF
+        assertFalse(router.refused())
+    }
 }
