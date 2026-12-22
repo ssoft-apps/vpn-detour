@@ -86,14 +86,14 @@ Until the app is paired, the current step is the first step of the table that is
 | Open the window with the pairing code | the device announces its pairing port | developer options |
 | Enter the code in the notification | the app is paired | none, so that the window stays open |
 
-The notification takes the code only in the last step. With the code entered, the app pairs, connects to the debugging tools of the device and grants itself the permission; meanwhile the notification says that the setup is being finished. When the pairing fails, the notification says so, and the steps go on. While the setup runs, the app shows the notification again when the user dismisses it.
+The notification takes the code only in the last step. Anything but six digits, spaces aside, is a failed pairing. With the code entered, the app pairs, connects to the debugging tools of the device and grants itself the permission; meanwhile the notification says that the setup is being finished. When the pairing fails, the notification says so, and the steps go on. While the setup runs, the app shows the notification again when the user dismisses it.
 
 The setup succeeds as soon as the permission is granted. The app then switches off those of the three settings it remembers as off, and the notification says that the setup is done.
 
-The setup fails before it opens any settings when the device is not connected to Wi-Fi, the permission to reach the local network is refused, the notification of the setup cannot show or Android refuses to start the service. It fails later when one of the first three comes about, Android refuses to keep the service running, or the connection or the grant fails after the pairing. The notification, where it can show, then says that the setup failed, and next to the command of S3 the screen shows the reason until the setup is next started. A cancelled setup, and one during which the app's process ends, shows neither a notification nor a reason once it has ended. A setup that does not succeed leaves the three settings as they are.
+The setup fails before it opens any settings when the device is not connected to Wi-Fi, the permission to reach the local network is refused, the notification of the setup cannot show or Android refuses to start the service. It fails later when one of the first three comes about, Android refuses to keep the service running, the connection or the grant fails after the pairing, or the entered code stays without an answer for a minute. The notification, where it can show, then says that the setup failed, and next to the command of S3 the screen shows the reason until the setup is next started. A cancelled setup, and one during which the app's process ends, shows neither a notification nor a reason once it has ended. A setup that does not succeed leaves the three settings as they are.
 
 A tap on the notification of a setup that is done or failed opens the app.
 
-While no setup runs, the app forgets a remembered setting once it is off, and while a remembered setting is on, the screen says that it was off before the setup and can be switched off once the permission of ADR-2 is granted.
+When the setup succeeds, and whenever the app's screen shows while no setup runs, the app forgets the remembered settings that are off. While no setup runs and a remembered setting is on, the screen says that it was off before the setup and can be switched off.
 
 The key the app pairs with is held only in memory and is dropped when the setup ends.
