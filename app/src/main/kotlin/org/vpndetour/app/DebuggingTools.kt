@@ -89,13 +89,18 @@ internal fun pairAndGrant(context: Context, port: Int, code: String): PairingRes
             paired = tools.pair(THIS_DEVICE, port, code)
             when {
                 !paired -> PairingResult.REFUSED
-                tools.connectTls(context, CONNECT_MILLIS) && grant(tools, context) -> PairingResult.GRANTED
+                connect(tools, context) && grant(tools, context) -> PairingResult.GRANTED
                 else -> PairingResult.NOT_GRANTED
             }
         }
     } catch (e: Exception) {
         if (paired) PairingResult.NOT_GRANTED else PairingResult.REFUSED
     }
+}
+
+private fun connect(tools: DebuggingTools, context: Context): Boolean {
+    val port = awaitPort(context, CONNECT_SERVICE, CONNECT_MILLIS) ?: return false
+    return tools.connect(THIS_DEVICE, port)
 }
 
 private fun grant(tools: DebuggingTools, context: Context): Boolean {

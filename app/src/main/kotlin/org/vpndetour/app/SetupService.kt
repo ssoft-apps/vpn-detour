@@ -15,7 +15,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import io.github.muntashirakon.adb.android.AdbMdns
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -124,9 +123,7 @@ class SetupService : Service() {
         }
         internal var pairAndGrant: (Context, Int, String) -> PairingResult = ::pairAndGrant
         internal var watchPairingPort: (Context, (Int) -> Unit) -> AutoCloseable = { context, onPort ->
-            val watch = AdbMdns(context, AdbMdns.SERVICE_TYPE_TLS_PAIRING) { _, port -> onPort(port) }
-            watch.start()
-            AutoCloseable(watch::stop)
+            watchPort(context, PAIRING_SERVICE, onPort)
         }
     }
 }
