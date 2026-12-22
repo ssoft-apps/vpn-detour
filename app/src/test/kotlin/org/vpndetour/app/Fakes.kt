@@ -55,3 +55,31 @@ class FakePanelStore(
     override var panelOn: Boolean = false,
     override var addingWaits: Boolean = false,
 ) : PanelStore
+
+class FakeSetupSystem : SetupSystem {
+    var permitted = false
+    var wifi = true
+    var localNetwork = true
+    var notification = true
+    val on = mutableSetOf<DebugSetting>()
+    val stuck = mutableSetOf<DebugSetting>()
+
+    override fun permitted() = permitted
+
+    override fun onWifi() = wifi
+
+    override fun localNetworkAllowed() = localNetwork
+
+    override fun notificationShown() = notification
+
+    override fun isOn(setting: DebugSetting) = setting in on
+
+    override fun switchOff(setting: DebugSetting) {
+        if (setting !in stuck) on -= setting
+    }
+}
+
+class FakeSetupStore(
+    override var offBefore: Set<DebugSetting> = emptySet(),
+    override var setupFailure: SetupFailure? = null,
+) : SetupStore
