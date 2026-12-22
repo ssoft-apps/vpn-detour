@@ -13,12 +13,12 @@
     <string name="label_routing">Routing</string>
     <string name="message_saved">Saved</string>
     <string name="message_invalid">Not saved. Address: a host name or an IPv4 address; port: 1 to 65535</string>
-    <string name="label_grant">VPN Detour needs permission to change system settings. To grant it from a computer, turn on USB debugging on the device, connect it to a computer that has adb installed and run this command in the command line:</string>
+    <string name="label_grant">VPN Detour needs permission to change system settings. To grant it from a computer, turn on USB debugging on the device, connect the device to a computer that has adb installed, and run this command on the command line:</string>
     <string name="label_panel">Quick Settings tile</string>
     <string name="message_panel_not_added">The tile was not added to Quick Settings</string>
-    <string name="message_panel_waiting">The tile will be added to Quick Settings once the permission below is granted</string>
+    <string name="message_panel_waiting">The tile will be added to Quick Settings once the permission is granted</string>
     <string name="dialog_panel_hint">If the tile is still in Quick Settings, it can be removed there in edit mode.</string>
-    <string name="dialog_panel_offer">Add the VPN Detour tile to Quick Settings? It switches routing on and off without opening the app.</string>
+    <string name="dialog_panel_offer">Add the VPN Detour tile to Quick Settings? It lets you switch routing on and off without opening the app.</string>
     <string name="button_add">Add</string>
     <string name="button_not_now">Not now</string>
     <string name="button_ok">OK</string>
@@ -29,16 +29,16 @@
     <string name="channel_state">Status bar icon</string>
     <string name="button_setup">Set up</string>
     <string name="button_cancel_setup">Cancel setup</string>
-    <string name="message_setup_impossible">Setup without a computer needs Android 11 or newer</string>
-    <string name="message_left_on">Off before the setup and on now: %1$s. This can be switched off in the system settings.</string>
+    <string name="message_setup_impossible">Setup without a computer requires Android 11 or newer</string>
+    <string name="message_left_on">The following was off before the setup and can now be turned off again in the device settings: %1$s.</string>
     <string name="setting_developer_mode">developer mode</string>
     <string name="setting_usb_debugging">USB debugging</string>
     <string name="setting_wireless_debugging">wireless debugging</string>
     <string name="channel_setup">Setup</string>
     <string name="setup_title">VPN Detour setup</string>
-    <string name="setup_developer_mode">To turn on developer mode, tap \"Build number\" 7 times. It is in the information about the device.</string>
-    <string name="setup_wireless_debugging">Turn on \"Wireless debugging\" in the developer options and allow it on this network.</string>
-    <string name="setup_pairing_window">Open \"Wireless debugging\" and, in it, \"Pair device with pairing code\".</string>
+    <string name="setup_developer_mode">To turn on developer mode, open the device information and tap \"Build number\" 7 times.</string>
+    <string name="setup_wireless_debugging">In the developer options, turn on \"Wireless debugging\" and allow it on this network.</string>
+    <string name="setup_pairing_window">Open \"Wireless debugging\", then tap \"Pair device with pairing code\".</string>
     <string name="setup_code">Enter the code from the open window here.</string>
     <string name="setup_code_refused">The code was not accepted.</string>
     <string name="setup_enter_code">Enter code</string>
@@ -48,7 +48,7 @@
     <string name="setup_failed">The setup failed: %1$s</string>
     <string name="failure_no_wifi">the device is not connected to Wi-Fi</string>
     <string name="failure_no_local_network">access to the local network is not allowed</string>
-    <string name="failure_no_notification">the notification in which the code is entered is turned off</string>
+    <string name="failure_no_notification">the notification for entering the code is turned off</string>
     <string name="failure_stopped">the device stopped the setup</string>
     <string name="failure_not_granted">the permission could not be granted</string>
 </resources>
