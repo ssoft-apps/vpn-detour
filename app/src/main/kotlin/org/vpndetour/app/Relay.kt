@@ -18,7 +18,10 @@ internal const val THIS_DEVICE = "127.0.0.1"
 internal class Relay(private val target: Int, private val opening: ByteArray = byteArrayOf()) : Closeable {
     private val entrance = ServerSocket(0, 0, InetAddress.getByName(THIS_DEVICE))
     private val sockets = mutableListOf<Socket>()
-    private var closed = false
+
+    @Volatile
+    var closed = false
+        private set
 
     val port get() = entrance.localPort
 
