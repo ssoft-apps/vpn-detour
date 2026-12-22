@@ -22,13 +22,15 @@ import java.security.Signature
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.util.Date
+import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
-internal const val THIS_DEVICE = "127.0.0.1"
 private const val CONNECT_MILLIS = 15_000L
 private const val GRANT_MILLIS = 10_000L
 private const val GRANT_CHECK_MILLIS = 100L
 private const val UIDS_PER_USER = 100_000
+private val START_TLS = "STLS".toByteArray()
 
 /** Holds the debugging key in memory only, until it is closed. */
 internal class DebuggingTools : AbsAdbConnectionManager() {
@@ -86,11 +88,13 @@ internal fun pairAndGrant(context: Context, port: Int, code: String): PairingRes
     var paired = false
     return try {
         DebuggingTools().use { tools ->
-            paired = tools.pair(THIS_DEVICE, port, code)
-            when {
-                !paired -> PairingResult.REFUSED
-                connect(tools, context) && grant(tools, context) -> PairingResult.GRANTED
-                else -> PairingResult.NOT_GRANTED
+            Relay(port).use { relay ->
+                paired = pair(tools, relay, code)
+                when {
+                    !paired -> PairingResult.REFUSED
+                    connectAndGrant(tools, context) -> PairingResult.GRANTED
+                    else -> PairingResult.NOT_GRANTED
+                }
             }
         }
     } catch (e: Exception) {
@@ -98,9 +102,28 @@ internal fun pairAndGrant(context: Context, port: Int, code: String): PairingRes
     }
 }
 
-private fun connect(tools: DebuggingTools, context: Context): Boolean {
+// The library waits for the answer to the pairing without a limit and without heeding an interruption.
+private fun pair(tools: DebuggingTools, relay: Relay, code: String): Boolean {
+    val pairing = FutureTask { tools.pair(THIS_DEVICE, relay.port, code) }
+    val thread = thread { pairing.run() }
+    return try {
+        pairing.get()
+    } catch (e: Exception) {
+        relay.close()
+        throw e
+    } finally {
+        thread.join()
+    }
+}
+
+private fun connectAndGrant(tools: DebuggingTools, context: Context): Boolean {
     val port = awaitPort(context, CONNECT_SERVICE, CONNECT_MILLIS) ?: return false
-    return tools.connect(THIS_DEVICE, port)
+    return connected(tools, port) { grant(tools, context) }
+}
+
+// Before TLS the library signs whatever it is asked to.
+internal fun connected(tools: DebuggingTools, port: Int, work: () -> Boolean) = Relay(port, START_TLS).use { relay ->
+    tools.connect(THIS_DEVICE, relay.port) && work()
 }
 
 private fun grant(tools: DebuggingTools, context: Context): Boolean {
