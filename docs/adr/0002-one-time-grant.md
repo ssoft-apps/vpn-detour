@@ -6,7 +6,7 @@ Changing the system-wide proxy (ADR-1) needs a permission that Android does not 
 
 ## Decision
 
-At first setup the user grants the permission once through Android's debugging tools from a computer. The grant survives restarts of the device and updates of the app and is lost when the app is removed. Setup without a computer is left to a later decision.
+At first setup the user grants the permission once through Android's debugging tools from a computer. The grant survives restarts of the device and updates of the app and is lost when the app is removed. Setup without a computer, where it is possible, is decided in ADR-6.
 
 ## Alternatives considered
 
@@ -16,6 +16,6 @@ At first setup the user grants the permission once through Android's debugging t
 
 ## Consequences
 
-- Every user needs a computer, or someone with one, once per installation.
+- Where the setup of ADR-6 is not possible or fails, the user needs a computer, or someone with one, once per installation.
 - Some devices need an extra debugging option switched on before the grant works; on Xiaomi it needs a Xiaomi account. This is checked on a device before the specification is written.
 - On Android 11 and newer the debugging tools also work over Wi-Fi from the device itself, which leaves a way to setup without a computer.
