@@ -11,6 +11,7 @@ class DetourApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (hasSecureSettingsPermission()) GlobalProxy(this, PreferenceStore(this)).onProcessStart()
         panelSetting = PanelSetting(AndroidPanelSystem(this), PreferenceStore(this), packageName, PanelControl::class.java.name)
         panelSetting.onProcessStart()
         createChannels(this)

@@ -13,14 +13,6 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import android.provider.Settings
 
-class GlobalProxy(private val context: Context) : SystemProxy {
-    override fun read(): String? = Settings.Global.getString(context.contentResolver, Settings.Global.HTTP_PROXY)
-
-    override fun write(value: String) {
-        Settings.Global.putString(context.contentResolver, Settings.Global.HTTP_PROXY, value)
-    }
-}
-
 class PreferenceStore(context: Context) : StateStore, PanelStore, SetupStore {
     private val preferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -49,6 +41,14 @@ class PreferenceStore(context: Context) : StateStore, PanelStore, SetupStore {
     override var refused: Boolean
         get() = preferences.getBoolean(KEY_REFUSED, false)
         set(value) = preferences.edit().putBoolean(KEY_REFUSED, value).apply()
+
+    var ownProxy: String?
+        get() = preferences.getString(KEY_OWN_PROXY, null)
+        set(value) = preferences.edit().putString(KEY_OWN_PROXY, value).apply()
+
+    var ownBoot: Int
+        get() = preferences.getInt(KEY_OWN_BOOT, 0)
+        set(value) = preferences.edit().putInt(KEY_OWN_BOOT, value).apply()
 
     var notificationsAsked: Boolean
         get() = preferences.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
@@ -85,13 +85,18 @@ class PreferenceStore(context: Context) : StateStore, PanelStore, SetupStore {
         const val KEY_PORT = "port"
         const val KEY_WAITING = "waiting"
         const val KEY_REFUSED = "refused"
+        const val KEY_OWN_PROXY = "own_proxy"
+        const val KEY_OWN_BOOT = "own_boot"
         const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
     }
 }
 
 fun Context.hasSecureSettingsPermission() = isGranted(Manifest.permission.WRITE_SECURE_SETTINGS)
 
-fun Context.router() = Router(GlobalProxy(this), PreferenceStore(this)) { hasSecureSettingsPermission() }
+fun Context.router(): Router {
+    val store = PreferenceStore(this)
+    return Router(GlobalProxy(this, store), store) { hasSecureSettingsPermission() }
+}
 
 class AndroidPanelSystem(private val context: Context) : PanelSystem {
     private val control = ComponentName(context, PanelControl::class.java)

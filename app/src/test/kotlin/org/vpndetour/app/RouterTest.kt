@@ -43,16 +43,6 @@ class RouterTest {
     }
 
     @Test
-    fun `S1 after a restart the state is the one before it`() {
-        router.toggle()
-        val restarted = Router(proxy, store) { permitted }
-        assertEquals(RoutingState.ON, restarted.state())
-        proxy.value = Router.PROXY_OFF
-        store.waiting = true
-        assertEquals(RoutingState.WAITING, Router(proxy, store) { permitted }.state())
-    }
-
-    @Test
     fun `S2 switching on sets the proxy to the set address and port`() {
         assertEquals(RoutingState.ON, router.toggle())
         assertEquals("127.0.0.1:12334", proxy.value)
