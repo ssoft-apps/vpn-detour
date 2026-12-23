@@ -82,3 +82,11 @@ Priority: **Must** is required for the first release; **Should** is wanted and m
 **Should.** As a user, I want to set the app up without a computer, so that I need nobody's computer to start using it.
 
 - Given the app is installed, When the user sets it up with no computer, Then every Must requirement of R4 holds.
+
+## R10. Removal
+
+**Must.** After the app is removed, routing must be off.
+
+Rationale: the device is not left without internet, and the user has nothing to restore by hand.
+
+- Given routing is on, When the user removes the app, Then routing is off.
