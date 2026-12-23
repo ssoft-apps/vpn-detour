@@ -91,12 +91,14 @@ Andrei Stepanov, [ssoftlab.dev](https://ssoftlab.dev)
 
 ## License
 
-The source code of VPN Detour is released under the [MIT License](LICENSE). The app includes third-party libraries under their own licenses:
+The source code of VPN Detour is released under the [MIT License](LICENSE). The app includes third-party libraries under their own licenses, whose texts are in [`licenses.txt`](app/src/main/assets/licenses.txt) and in the APK file:
 
 | Library | Purpose | License |
 |---|---|---|
-| [libadb-android](https://github.com/MuntashirAkon/libadb-android) | Connection to the debugging tools of the device | Apache-2.0 |
+| [libadb-android](https://github.com/MuntashirAkon/libadb-android) | Connection to the debugging tools of the device | Apache-2.0 and BSD-3-Clause |
 | [spake2-java](https://github.com/MuntashirAkon/spake2-java) | Pairing by code | LGPL-3.0 |
 | [Conscrypt](https://github.com/google/conscrypt) | Encryption of the connection | Apache-2.0 |
 | [Bouncy Castle](https://www.bouncycastle.org) | Certificate of the debugging key | MIT |
 | [Kotlin standard library](https://github.com/JetBrains/kotlin) | Standard library of the programming language | Apache-2.0 |
+| [AndroidX Annotation](https://developer.android.com/jetpack/androidx/releases/annotation) | Annotations used by the libraries | Apache-2.0 |
+| [BoringSSL](https://boringssl.googlesource.com/boringssl/) | Cryptography inside Conscrypt and spake2-java | OpenSSL, SSLeay, ISC and MIT |
