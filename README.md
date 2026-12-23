@@ -1,5 +1,7 @@
 # VPN Detour
 
+[Русский](README.ru.md)
+
 VPN Detour switches the system HTTP proxy of Android to a VPN client and back. The browser reaches the internet through the VPN, yet the system has no VPN connection, so apps that refuse to work with a VPN behave as usual.
 
 - One tap to switch, in the app or in Quick Settings.
