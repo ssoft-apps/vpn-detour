@@ -77,4 +77,4 @@ VPN Detour переключает системный HTTP-прокси Android �
 
 ## Лицензия
 
-[The Unlicense](LICENSE). Библиотеки, их лицензии и сведения для разработчиков - в [английской версии](README.md#documentation).
+[MIT](LICENSE). Библиотеки, их лицензии и сведения для разработчиков - в [английской версии](README.md#documentation).

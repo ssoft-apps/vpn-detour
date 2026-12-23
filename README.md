@@ -91,7 +91,7 @@ Andrei Stepanov, [ssoftlab.dev](https://ssoftlab.dev)
 
 ## License
 
-The source code of VPN Detour is released into the public domain under [The Unlicense](LICENSE). The app includes third-party libraries under their own licenses:
+The source code of VPN Detour is released under the [MIT License](LICENSE). The app includes third-party libraries under their own licenses:
 
 | Library | Purpose | License |
 |---|---|---|
