@@ -13,11 +13,11 @@ Serves R1, R5, R6. The app is in one of four states:
 | On | ready, and the system-wide proxy is the set address and port |
 | Waiting | routing was switched off by S5 because the VPN client did not accept connections |
 
-Off and On are read from the system-wide proxy itself, so a change of it made outside the app shows in the app. After a restart of the device the app returns to the state it had before, unless S5 switches routing off.
+Off and On are read from the system-wide proxy itself, so a change of it made outside the app shows in the app. A proxy that only the current network sets is not the system-wide proxy. After a restart of the device the app returns to the state it had before, unless S5 switches routing off.
 
 ## S2. Switching
 
-Serves R1, R2. Switching on sets the system-wide proxy to the set address and port; switching off clears it. The app makes no VPN connection. Switching turns On or Waiting to Off, and Off to On; it is not possible in the state Not ready.
+Serves R1, R2, R10, ADR-1. Switching on sets the system-wide proxy to the set address and port; switching off clears it. Once Android has applied the proxy, the app erases it from the device's settings; the proxy stays in effect until the device restarts, also when the app is removed. When the app's process starts after a restart, the app sets the proxy again if routing was on before it. When the process starts and the settings still hold the set address and port, the app erases them in the same way. The app makes no VPN connection. Switching turns On or Waiting to Off, and Off to On; it is not possible in the state Not ready.
 
 ## S3. The app's screen
 
