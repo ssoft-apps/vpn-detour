@@ -25,7 +25,7 @@ While routing is on, the app checks the VPN client every 5 seconds. If the clien
 
 ## Installation
 
-Open the APK file on the device. If Android blocks the installation, allow it for this source.
+Download the APK file of the [latest release](https://github.com/ssoft-apps/vpn-detour/releases/latest) and open it on the device. If Android blocks the installation, allow it for this source. [`CHANGELOG.md`](CHANGELOG.md) lists what each version contains.
 
 ## Setup
 
