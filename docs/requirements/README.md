@@ -78,12 +78,12 @@ Rationale: users can use the app on the devices they have.
 
 ## R8. Interface language
 
-**Must.** The app must show its texts in Russian or English, by the language of the device.
+**Must.** The app must have its texts in Russian and English, and show them in the language of the device, or in English when it has none in that language.
 
 Rationale: the user can read the app.
 
 - Given the device's language is Russian or English, When the app shows a text, Then the text is in that language.
-- Given the device's language is another one, When the app shows a text, Then the text is in English.
+- Given the app has no texts in the device's language, When the app shows a text, Then the text is in English.
 
 **Should.** The app should allow the owner to add further languages later.
 
