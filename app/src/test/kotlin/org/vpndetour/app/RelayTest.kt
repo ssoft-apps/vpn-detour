@@ -4,7 +4,6 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +19,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -60,7 +60,7 @@ class RelayTest {
                     answer.complete(received.toString("ISO-8859-1"))
                 }
             }
-            DebuggingTools().use { assertThrows(IOException::class.java) { connected(it, tools.localPort) { true } } }
+            DebuggingTools().use { assertFalse(runThroughAny(it, LinkedBlockingQueue(listOf(tools.localPort)), "", 1_000) { false }) }
             assertFalse("AUTH" in answer.get(5, TimeUnit.SECONDS))
         }
     }
