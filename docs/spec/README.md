@@ -65,7 +65,7 @@ The service has a notification. In the state On it shows the app's icon with the
 
 ## S6. Texts
 
-Serves R8. Every text is in Russian when the device's language is Russian and in English otherwise; a further language is added as one more translation.
+Serves R8. The app has its texts in Russian and English. Every text is in the device's language, or in English when the app has no texts in that language; a further language is added as one more translation.
 
 ## S7. Build and installation
 
