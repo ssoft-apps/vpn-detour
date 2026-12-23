@@ -6,6 +6,8 @@ The owner of the repository is the GitHub user `ssoft-hub`.
 
 Every text in the repository is in English: files, code and its comments, commit messages, issues, pull requests and their discussions. The language of the app's user interface is set by its requirements.
 
+The exceptions are `README.ru.md`, the user's instructions in Russian, and the link to it in `README.md`. Content present in both files is changed in both.
+
 In `.md` files a paragraph, a list item and a table cell are each written on one line, with no manual line breaks.
 
 ## Stages
