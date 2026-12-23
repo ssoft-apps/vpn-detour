@@ -85,6 +85,10 @@ The documents take precedence in the order listed, and all of them take preceden
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) describes the development stages and the workflow from an issue to a merge. [`AGENTS.md`](AGENTS.md) contains the rules for AI agents.
 
+## Author
+
+Andrei Stepanov, [ssoftlab.dev](https://ssoftlab.dev)
+
 ## License
 
 The source code of VPN Detour is released into the public domain under [The Unlicense](LICENSE). The app includes third-party libraries under their own licenses:
